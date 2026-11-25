@@ -102,7 +102,7 @@ runs:
           "pyedaa.ipxact":       "python-lxml:p",
           "pyedaa.osvvm":        "python-jsonschema:p python-lxml:p python-ruamel-yaml:p python-ruamel.yaml.clib:p",
           "pyedaa.outputfilter": "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
-          "pyedaa.reports":      "python-jsonschema:p python-ruamel-yaml:p python-ruamel.yaml.clib:p python-lxml:p",
+          "pyedaa.reports":      "python-jsonschema:p python-lxml:p",
           "pyedaa.toolsetup":    "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
           "pyedaa.ucis":         "python-lxml:p",
           "pyedaa.workflow":     "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
