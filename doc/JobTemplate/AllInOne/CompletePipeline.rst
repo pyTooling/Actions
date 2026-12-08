@@ -583,7 +583,7 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/miktex_update`                | no       | string | ``'false'``                                                                |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
-| :ref:`JOBTMPL/CompletePipeline/Input/publish_pages_on`             | no       | string | four conditions - see description                                          |
+| :ref:`JOBTMPL/CompletePipeline/Input/publish_pages_on`             | no       | string | four conditions and ``skip-scheduled`` - see description                   |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/auto_tag`                     | no       | string | ``'true'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -1149,8 +1149,10 @@ publish_pages_on
 
 :Type:            string
 :Required:        no
-:Default Value:   ``default-branch``, ``development-branch``, ``release-tag`` and ``nightly-tag``, one per line.
-:Possible Values: A newline separated list of conditions, see :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`.
+:Default Value:   ``default-branch``, ``development-branch``, ``release-tag``, ``nightly-tag`` and
+                  ``skip-scheduled``, one per line.
+:Possible Values: A newline separated list of conditions and options, see
+                  :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`.
 :Description:     Conditions on the pipeline's ref under which the documentation is published to
                   :term:`GitHub Pages`, if :ref:`JOBTMPL/CompletePipeline/Input/documentation_steps` contains
                   ``pages``. Forwarded to :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`. |br|

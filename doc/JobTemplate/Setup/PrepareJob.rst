@@ -134,7 +134,7 @@ Parameter Summary
 +--------------------------------------------------------+----------+--------+------------------------------------------------------------------+
 | :ref:`JOBTMPL/PrepareJob/Input/prerelease_tag_pattern` | no       | string | ``'(v|r)?[0-9]+(\.[0-9]+){0,2}-(dev|alpha|beta|rc)([0-9]*)'``    |
 +--------------------------------------------------------+----------+--------+------------------------------------------------------------------+
-| :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`       | no       | string | four conditions - see description                                |
+| :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`       | no       | string | four conditions and ``skip-scheduled`` - see description         |
 +--------------------------------------------------------+----------+--------+------------------------------------------------------------------+
 
 .. rubric:: Goto :ref:`secrets <JOBTMPL/PrepareJob/Secrets>`
@@ -188,7 +188,7 @@ This job template needs no secrets.
 +------------------------------------------------------+--------+-----------------------------------------------------------------------+
 | :ref:`JOBTMPL/PrepareJob/Output/git_submodule_paths` | string | Paths of the registered Git submodules.                               |
 +------------------------------------------------------+--------+-----------------------------------------------------------------------+
-| :ref:`JOBTMPL/PrepareJob/Output/publish_pages`       | string | The ref matches a condition of ``publish_pages_on``.                  |
+| :ref:`JOBTMPL/PrepareJob/Output/publish_pages`       | string | A condition of ``publish_pages_on`` matches, no option vetoes.        |
 +------------------------------------------------------+--------+-----------------------------------------------------------------------+
 
 
@@ -323,14 +323,16 @@ publish_pages_on
 
 :Type:            string
 :Required:        no
-:Default Value:   ``default-branch``, ``development-branch``, ``release-tag`` and ``nightly-tag``, one per line.
-:Possible Values: A newline separated list of the conditions below. Empty lines and lines starting with ``#`` are
-                  ignored.
+:Default Value:   ``default-branch``, ``development-branch``, ``release-tag``, ``nightly-tag`` and
+                  ``skip-scheduled``, one per line.
+:Possible Values: A newline separated list of the conditions and options below. Empty lines and lines starting with
+                  ``#`` are ignored.
 :Description:     Conditions on the pipeline's ref under which :ref:`JOBTMPL/PrepareJob/Output/publish_pages` returns
                   ``'true'``. The conditions are or-ed, so one matching condition is sufficient. An unknown condition
                   or an invalid regular expression fails the job on every pipeline, not only on those that would
                   publish.
 
+                  :always:             Every pipeline.
                   :default-branch:     The pipeline runs on the repository's default branch.
                   :main-branch:        The pipeline runs on :ref:`JOBTMPL/PrepareJob/Input/main_branch`.
                   :development-branch: The pipeline runs on :ref:`JOBTMPL/PrepareJob/Input/development_branch`.
@@ -343,7 +345,13 @@ publish_pages_on
                   ``<regexp>`` is a POSIX extended regular expression, as evaluated by Bash's ``=~`` operator, and
                   is anchored at both ends. Character class shortcuts like ``\d`` are not supported, use ``[0-9]``
                   instead. |br|
-                  A pull-request pipeline matches no condition.
+                  A pull-request pipeline matches no condition, except ``always``.
+
+                  An option isn't or-ed, it vetoes publishing, even if a condition matches:
+
+                  :skip-scheduled:     A scheduled pipeline (``on: schedule``) doesn't publish. It runs on the
+                                       default branch, usually the last release, and would replace the documentation
+                                       published from the development branch.
 
                   **Example:**
 
@@ -353,6 +361,7 @@ publish_pages_on
                        default-branch
                        release-tag
                        branch=release/[0-9]+\.[0-9]+
+                       skip-scheduled
 
 
 .. _JOBTMPL/PrepareJob/Secrets:
@@ -642,7 +651,7 @@ publish_pages
 :Default Value:   ``'false'``
 :Possible Values: ``'true'`` / ``'false'``
 :Description:     Returns ``'true'`` if at least one condition of :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`
-                  matches the pipeline's ref, otherwise returns ``'false'``.
+                  matches the pipeline's ref and no option vetoes it, otherwise returns ``'false'``.
 
 .. _JOBTMPL/PrepareJob/Optimizations:
 

@@ -49,6 +49,30 @@ jobs:
             exit 1
           fi
 
+  PagesSkipScheduled:
+    uses: pyTooling/Actions/.github/workflows/PrepareJob.yml@dev
+    with:
+      publish_pages_on: |
+        always
+        skip-scheduled
+
+  CheckPagesSkipScheduled:
+    name: 🔍 Check 'always' and 'skip-scheduled' of PrepareJob
+    runs-on: ubuntu-26.04
+    needs:
+      - PagesSkipScheduled
+    steps:
+      - name: Check that 'always' matches and 'skip-scheduled' vetoes only scheduled pipelines
+        env:
+          PUBLISH_PAGES: ${{ needs.PagesSkipScheduled.outputs.publish_pages }}
+          EXPECTED:      ${{ github.event_name == 'schedule' && 'false' || 'true' }}
+        run: |
+          printf -- 'publish_pages: %s (expected: %s)\n' "${PUBLISH_PAGES}" "${EXPECTED}"
+          if [[ "${PUBLISH_PAGES}" != "${EXPECTED}" ]]; then
+            printf -- "::error title=PagesSkipScheduled::Expected '%s', got '%s'.\n" "${EXPECTED}" "${PUBLISH_PAGES}"
+            exit 1
+          fi
+
   ConfigParams:
     uses: pyTooling/Actions/.github/workflows/ExtractConfiguration.yml@dev
 

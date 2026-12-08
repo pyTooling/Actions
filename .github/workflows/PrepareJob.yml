@@ -67,6 +67,7 @@ on:
           development-branch
           release-tag
           nightly-tag
+          skip-scheduled
         type: string
       pipeline-delay:
         description: 'Slow down this job, to delay the startup of the GitHub Action pipline.'
@@ -145,7 +146,7 @@ on:
         description: ""
         value: ${{ jobs.Prepare.outputs.git_submodule_paths }}
       publish_pages:
-        description: "The ref matches at least one condition of 'publish_pages_on'."
+        description: "The ref matches at least one condition of 'publish_pages_on' and no option vetoes it."
         value: ${{ jobs.Prepare.outputs.publish_pages }}
 
 jobs:
@@ -434,6 +435,7 @@ jobs:
           branch="${GITHUB_REF#refs/heads/}"
           tag="${GITHUB_REF#refs/tags/}"
           publish_pages="false"
+          skipScheduled="false"
           errorCount=0
 
           printf -- "Evaluate conditions for publishing GitHub Pages on %s '%s':\n" "${refKind}" "${GITHUB_REF}"
@@ -447,6 +449,12 @@ jobs:
 
             result="false"
             case "${line}" in
+              always)             result="true" ;;
+              skip-scheduled)
+                skipScheduled="true"
+                printf -- "  %-40s ${ANSI_LIGHT_BLUE}[OPTION]${ANSI_NOCOLOR}\n" "${line}"
+                continue
+                ;;
               default-branch)     result="${{ steps.Classify.outputs.on_default_branch }}" ;;
               main-branch)        result="${{ steps.Classify.outputs.on_main_branch }}" ;;
               development-branch) result="${{ steps.Classify.outputs.on_dev_branch }}" ;;
@@ -493,6 +501,11 @@ jobs:
           if [[ ${errorCount} -ne 0 ]]; then
             printf -- "${ANSI_LIGHT_RED}%d invalid condition(s) in 'publish_pages_on'.${ANSI_NOCOLOR}\n" "${errorCount}"
             exit 1
+          fi
+
+          if [[ "${skipScheduled}" == "true" && "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
+            publish_pages="false"
+            printf -- "${ANSI_LIGHT_YELLOW}Scheduled pipeline: 'skip-scheduled' vetoes publishing.${ANSI_NOCOLOR}\n"
           fi
 
           printf -- "Publish GitHub Pages: ${ANSI_LIGHT_BLUE}%s${ANSI_NOCOLOR}\n" "${publish_pages}"
