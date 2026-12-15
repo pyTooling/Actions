@@ -102,7 +102,7 @@ runs:
           "pyedaa.ipxact":       "python-lxml:p",
           "pyedaa.osvvm":        "python-jsonschema:p python-lxml:p python-ruamel-yaml:p python-ruamel.yaml.clib:p",
           "pyedaa.outputfilter": "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
-          "pyedaa.reports":      "python-jsonschema:p python-ruamel-yaml:p python-ruamel.yaml.clib:p python-lxml:p",
+          "pyedaa.reports":      "python-jsonschema:p python-lxml:p",
           "pyedaa.toolsetup":    "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
           "pyedaa.ucis":         "python-lxml:p",
           "pyedaa.workflow":     "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
@@ -121,6 +121,7 @@ runs:
             "idna":              "python-idna:p",
             "pypi":              "python-aiohttp:p",   # pyTooling < 10.0.0rc9: 'dependencies' was 'pypi'
             "sphinx":            "python-markupsafe:p python-ruamel-yaml:p python-ruamel.yaml.clib:p",
+            "table":             "python-jsonschema:p",
             "tracing":           "python-jsonschema:p",
             "yaml":              "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
           },

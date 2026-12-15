@@ -54,8 +54,8 @@ the installation is verified. This aims for packaging and dependency mistakes in
    * pacboy (MSYS2)
 
      * ``python-pip``, ``python-wheel``
-     * ``python-lxml``, ``python-markupsafe``, ``python-pyaml``, ``python-types-pyyaml``, ``python-ruamel-yaml``,
-       ``python-ruamel.yaml.clib``
+     * ``python-jsonschema``, ``python-lxml``, ``python-markupsafe``, ``python-pyaml``, ``python-types-pyyaml``,
+       ``python-ruamel-yaml``, ``python-ruamel.yaml.clib``
 
 
 .. _JOBTMPL/InstallPackage/Instantiation:

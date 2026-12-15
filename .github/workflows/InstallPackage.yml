@@ -69,6 +69,7 @@ jobs:
           # '.github/actions/ComputePacboyPackages/action.yml'.
           pacboy: >-
             python-pip:p python-wheel:p
+            python-jsonschema:p
             python-lxml:p
             python-markupsafe:p
             python-pyaml:p python-types-pyyaml:p

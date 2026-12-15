@@ -47,7 +47,7 @@ packages = {
 	"tomli": "python-tomli:p",
 	"wheel": "python-wheel:p",
 	"pyEDAA.ProjectModel": "python-ruamel-yaml:p python-ruamel.yaml.clib:p python-lxml:p",
-	"pyEDAA.Reports": "python-ruamel-yaml:p python-ruamel.yaml.clib:p python-lxml:p",
+	"pyEDAA.Reports": "python-lxml:p",
 }
 subPackages = {
 	"pytooling": {
@@ -58,6 +58,7 @@ subPackages = {
 		"idna": "python-idna:p",
 		"pypi": "python-aiohttp:p",
 		"sphinx": "python-markupsafe:p python-ruamel-yaml:p python-ruamel.yaml.clib:p",
+		"table": "python-jsonschema:p",
 		"tracing": "python-jsonschema:p",
 		"yaml": "python-ruamel-yaml:p python-ruamel.yaml.clib:p",
 	},

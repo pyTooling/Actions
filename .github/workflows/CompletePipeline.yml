@@ -166,6 +166,7 @@ on:
           development-branch
           release-tag
           nightly-tag
+          skip-scheduled
         type: string
       auto_tag:
         description: 'Auto tag if a branch was merged to the release branch and an associated pull-request with matching version name was found.'
