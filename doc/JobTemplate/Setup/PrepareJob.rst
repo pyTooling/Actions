@@ -134,7 +134,7 @@ Parameter Summary
 +--------------------------------------------------------+----------+--------+------------------------------------------------------------------+
 | :ref:`JOBTMPL/PrepareJob/Input/prerelease_tag_pattern` | no       | string | ``'(v|r)?[0-9]+(\.[0-9]+){0,2}-(dev|alpha|beta|rc)([0-9]*)'``    |
 +--------------------------------------------------------+----------+--------+------------------------------------------------------------------+
-| :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`       | no       | string | four conditions - see description                                |
+| :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`       | no       | string | four conditions and ``skip-scheduled`` - see description         |
 +--------------------------------------------------------+----------+--------+------------------------------------------------------------------+
 
 .. rubric:: Goto :ref:`secrets <JOBTMPL/PrepareJob/Secrets>`
@@ -188,7 +188,7 @@ This job template needs no secrets.
 +------------------------------------------------------+--------+-----------------------------------------------------------------------+
 | :ref:`JOBTMPL/PrepareJob/Output/git_submodule_paths` | string | Paths of the registered Git submodules.                               |
 +------------------------------------------------------+--------+-----------------------------------------------------------------------+
-| :ref:`JOBTMPL/PrepareJob/Output/publish_pages`       | string | The ref matches a condition of ``publish_pages_on``.                  |
+| :ref:`JOBTMPL/PrepareJob/Output/publish_pages`       | string | A condition of ``publish_pages_on`` matches, no option vetoes.        |
 +------------------------------------------------------+--------+-----------------------------------------------------------------------+
 
 
@@ -323,14 +323,16 @@ publish_pages_on
 
 :Type:            string
 :Required:        no
-:Default Value:   ``default-branch``, ``development-branch``, ``release-tag`` and ``nightly-tag``, one per line.
-:Possible Values: A newline separated list of the conditions below. Empty lines and lines starting with ``#`` are
-                  ignored.
+:Default Value:   ``default-branch``, ``development-branch``, ``release-tag``, ``nightly-tag`` and
+                  ``skip-scheduled``, one per line.
+:Possible Values: A newline separated list of the conditions and options below. Empty lines and lines starting with
+                  ``#`` are ignored.
 :Description:     Conditions on the pipeline's ref under which :ref:`JOBTMPL/PrepareJob/Output/publish_pages` returns
                   ``'true'``. The conditions are or-ed, so one matching condition is sufficient. An unknown condition
                   or an invalid regular expression fails the job on every pipeline, not only on those that would
                   publish.
 
+                  :always:             Every pipeline.
                   :default-branch:     The pipeline runs on the repository's default branch.
                   :main-branch:        The pipeline runs on :ref:`JOBTMPL/PrepareJob/Input/main_branch`.
                   :development-branch: The pipeline runs on :ref:`JOBTMPL/PrepareJob/Input/development_branch`.
@@ -343,16 +345,68 @@ publish_pages_on
                   ``<regexp>`` is a POSIX extended regular expression, as evaluated by Bash's ``=~`` operator, and
                   is anchored at both ends. Character class shortcuts like ``\d`` are not supported, use ``[0-9]``
                   instead. |br|
-                  A pull-request pipeline matches no condition.
+                  A pull-request pipeline matches no condition, except ``always``.
 
-                  **Example:**
+                  An option isn't or-ed, it vetoes publishing, even if a condition matches:
 
-                  .. code-block:: yaml
+                  :skip-scheduled:     A scheduled pipeline (``on: schedule``) doesn't publish. It runs on the
+                                       default branch, usually the last release, and would replace the documentation
+                                       published from the development branch.
 
-                     publish_pages_on: |
-                       default-branch
-                       release-tag
-                       branch=release/[0-9]+\.[0-9]+
+                  **Examples:**
+
+                  * The default, as in pyTooling, pyVHDLModel and the pyEDAA packages: the documentation of the
+                    development branch, of the default branch and of each release and nightly tag. The weekly
+                    scheduled pipeline (``on: schedule``, e.g. ``cron: '0 22 * * 5'``) tests, but doesn't replace
+                    the documentation. Nothing to set.
+                  * Documentation of the development branch only, e.g. for a package whose documentation shows
+                    features ahead of its releases (VHDLDomain's example needs GHDL's nightly ``pyGHDL``):
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         development-branch
+                         skip-scheduled
+
+                  * Documentation of the releases only, so it describes what PyPI ships:
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         release-tag
+
+                  * A nightly release, like GHDL's tag ``nightly`` on its default branch ``master``: the default
+                    covers it, as ``default-branch`` is the repository's default branch, whatever its name, and
+                    ``nightly-tag`` matches :ref:`JOBTMPL/PrepareJob/Input/nightly_tag_pattern`.
+                  * Version branches beside the main branch, each with its own documentation:
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         default-branch
+                         release-tag
+                         branch=release/[0-9]+\.[0-9]+
+                         skip-scheduled
+
+                  * A weekly refresh of documentation reading live data, e.g. dependency tables resolving the
+                    latest releases from PyPI: the conditions without ``skip-scheduled``, so the scheduled pipeline
+                    publishes the default branch's documentation again.
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         default-branch
+                         development-branch
+                         release-tag
+
+                  * A preview of each pull-request's documentation, in a repository whose ``github-pages``
+                    environment accepts every branch (a protected environment rejects the deployment):
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         always
+                         skip-scheduled
 
 
 .. _JOBTMPL/PrepareJob/Secrets:
@@ -642,7 +696,7 @@ publish_pages
 :Default Value:   ``'false'``
 :Possible Values: ``'true'`` / ``'false'``
 :Description:     Returns ``'true'`` if at least one condition of :ref:`JOBTMPL/PrepareJob/Input/publish_pages_on`
-                  matches the pipeline's ref, otherwise returns ``'false'``.
+                  matches the pipeline's ref and no option vetoes it, otherwise returns ``'false'``.
 
 .. _JOBTMPL/PrepareJob/Optimizations:
 
