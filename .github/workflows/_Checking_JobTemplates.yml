@@ -63,13 +63,17 @@ jobs:
       - PagesSkipScheduled
     steps:
       - name: Check that 'always' matches and 'skip-scheduled' vetoes only scheduled pipelines
-        env:
-          PUBLISH_PAGES: ${{ needs.PagesSkipScheduled.outputs.publish_pages }}
-          EXPECTED:      ${{ github.event_name == 'schedule' && 'false' || 'true' }}
         run: |
-          printf -- 'publish_pages: %s (expected: %s)\n' "${PUBLISH_PAGES}" "${EXPECTED}"
-          if [[ "${PUBLISH_PAGES}" != "${EXPECTED}" ]]; then
-            printf -- "::error title=PagesSkipScheduled::Expected '%s', got '%s'.\n" "${EXPECTED}" "${PUBLISH_PAGES}"
+          publishPages="${{ needs.PagesSkipScheduled.outputs.publish_pages }}"
+          if [[ "${{ github.event_name }}" == "schedule" ]]; then
+            expected="false"
+          else
+            expected="true"
+          fi
+
+          printf -- 'publish_pages: %s (expected: %s)\n' "${publishPages}" "${expected}"
+          if [[ "${publishPages}" != "${expected}" ]]; then
+            printf -- "::error title=PagesSkipScheduled::Expected '%s', got '%s'.\n" "${expected}" "${publishPages}"
             exit 1
           fi
 
