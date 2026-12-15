@@ -353,15 +353,60 @@ publish_pages_on
                                        default branch, usually the last release, and would replace the documentation
                                        published from the development branch.
 
-                  **Example:**
+                  **Examples:**
 
-                  .. code-block:: yaml
+                  * The default, as in pyTooling, pyVHDLModel and the pyEDAA packages: the documentation of the
+                    development branch, of the default branch and of each release and nightly tag. The weekly
+                    scheduled pipeline (``on: schedule``, e.g. ``cron: '0 22 * * 5'``) tests, but doesn't replace
+                    the documentation. Nothing to set.
+                  * Documentation of the development branch only, e.g. for a package whose documentation shows
+                    features ahead of its releases (VHDLDomain's example needs GHDL's nightly ``pyGHDL``):
 
-                     publish_pages_on: |
-                       default-branch
-                       release-tag
-                       branch=release/[0-9]+\.[0-9]+
-                       skip-scheduled
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         development-branch
+                         skip-scheduled
+
+                  * Documentation of the releases only, so it describes what PyPI ships:
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         release-tag
+
+                  * A nightly release, like GHDL's tag ``nightly`` on its default branch ``master``: the default
+                    covers it, as ``default-branch`` is the repository's default branch, whatever its name, and
+                    ``nightly-tag`` matches :ref:`JOBTMPL/PrepareJob/Input/nightly_tag_pattern`.
+                  * Version branches beside the main branch, each with its own documentation:
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         default-branch
+                         release-tag
+                         branch=release/[0-9]+\.[0-9]+
+                         skip-scheduled
+
+                  * A weekly refresh of documentation reading live data, e.g. dependency tables resolving the
+                    latest releases from PyPI: the conditions without ``skip-scheduled``, so the scheduled pipeline
+                    publishes the default branch's documentation again.
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         default-branch
+                         development-branch
+                         release-tag
+
+                  * A preview of each pull-request's documentation, in a repository whose ``github-pages``
+                    environment accepts every branch (a protected environment rejects the deployment):
+
+                    .. code-block:: yaml
+
+                       publish_pages_on: |
+                         always
+                         skip-scheduled
 
 
 .. _JOBTMPL/PrepareJob/Secrets:
