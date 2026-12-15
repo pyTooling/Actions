@@ -75,7 +75,7 @@ jobs:
             fi
           }
 
-          reference='fixture_dependency @ git+https://github.com/pyTooling/Actions.git@dev'
+          reference='fixture_dependency @ git+https://github.com/pyTooling/Actions.git@main'
           writeFixture "clean" '{"doc": ["sphinx"]}'
           writeFixture "dirty" "{\"doc\": [\"sphinx\", \"${reference}\"], \"all\": [\"${reference}\"]}"
 
