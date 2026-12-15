@@ -50,7 +50,7 @@ jobs:
           fi
 
   PagesSkipScheduled:
-    uses: pyTooling/Actions/.github/workflows/PrepareJob.yml@dev
+    uses: pyTooling/Actions/.github/workflows/PrepareJob.yml@main
     with:
       publish_pages_on: |
         always
