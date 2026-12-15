@@ -342,12 +342,12 @@ jobs:
             set(getenv("PACBOY_PACKAGES").split()),
             {
               "python-aiohttp:p",             # pyTooling[dependencies]
-              "python-jsonschema:p",          # jsonschema
+              "python-jsonschema:p",          # jsonschema, pyEDAA.Reports
               "python-lxml:p",                # pyEDAA.Reports
               "python-markupsafe:p",          # pyTooling[sphinx]
               "python-pip:p",                 # always
-              "python-ruamel-yaml:p",         # ruamel.yaml, pyEDAA.Reports, pyTooling[yaml], pyTooling[dependencies]
-              "python-ruamel.yaml.clib:p",    # ruamel.yaml, pyEDAA.Reports, pyTooling[yaml], pyTooling[dependencies]
+              "python-ruamel-yaml:p",         # ruamel.yaml, pyTooling[yaml], pyTooling[dependencies]
+              "python-ruamel.yaml.clib:p",    # ruamel.yaml, pyTooling[yaml], pyTooling[dependencies]
               "python-tomli:p",               # always
               "python-wheel:p",               # always
             }
