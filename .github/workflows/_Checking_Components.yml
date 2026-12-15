@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   Package:
-    uses: pyTooling/Actions/.github/workflows/Package.yml@main
+    uses: ./.github/workflows/Package.yml
     with:
       artifact: Components-Package
 
@@ -33,7 +33,7 @@ jobs:
         run: |
           printf -- 'pypi_compliant: %s\n' "${PYPI_COMPLIANT}"
           if [[ "${PYPI_COMPLIANT}" == "" ]]; then
-            printf -- "::notice title=PackageCompliance::'Package.yml@main' has no output 'pypi_compliant' yet.\n"
+            printf -- "::notice title=PackageCompliance::'Package.yml' has no output 'pypi_compliant'.\n"
           elif [[ "${PYPI_COMPLIANT}" != "true" ]]; then
             printf -- "::error title=PackageCompliance::Expected 'true', got '%s'.\n" "${PYPI_COMPLIANT}"
             exit 1
@@ -75,7 +75,7 @@ jobs:
             fi
           }
 
-          reference='fixture_dependency @ git+https://github.com/pyTooling/Actions.git@main'
+          reference='fixture_dependency @ git+https://github.com/pyTooling/Actions.git@dev'
           writeFixture "clean" '{"doc": ["sphinx"]}'
           writeFixture "dirty" "{\"doc\": [\"sphinx\", \"${reference}\"], \"all\": [\"${reference}\"]}"
 
