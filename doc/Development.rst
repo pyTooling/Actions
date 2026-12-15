@@ -198,6 +198,13 @@ run is short enough to read.
 5. A pre-release - a version like ``v8.5.0-rc1``, see :ref:`JOBTMPL/PrepareJob/Output/is_prerelease` - gets a
    release page marked as pre-release, which doesn't become the *latest* release, and doesn't move ``r8``.
 
+.. rubric:: A failed verification workflow
+
+A re-run of a verification workflow reuses its run and the artifacts of the first attempt, which are cleaned up or
+found once too often, so it fails again. Start the workflow anew on ``main`` instead (*Run workflow*, which every
+:file:`_Checking_*.yml` offers): ``Verifications`` reads the newest run of each workflow for the commit. Then
+re-run the failed jobs of :file:`Pipeline.yml`, which tags the release.
+
 .. note::
 
    The verification workflows keep their own ``push`` trigger and are **not** called from here. Calling them would
@@ -209,11 +216,22 @@ run is short enough to read.
 References to This Repository
 *****************************
 
-``References`` runs on every push to ``dev``, ``main`` and a version branch ``rN``, and expects the branch's own
-name: ``@dev`` on ``dev``, ``@main`` on ``main``, ``@r8`` on ``r8``. On ``update/r8``, the branch carrying the
-rewritten references for the pull-request *Updating r8 from vX.Y.Z* (:ref:`JOBTMPL/UpdateVersionBranch`), it expects
-``@r8`` as well. Commented-out references count, too. A wrong reference is reported with its file and line. Other
-branches (e.g. ``claude/*``) aren't checked.
+The verification workflows (:file:`_Checking_*.yml`) and :file:`Pipeline.yml` call the job templates locally -
+``uses: ./.github/workflows/PrepareJob.yml`` - so they run the templates of their own commit on every branch, and a
+release merge or a version branch needs no rewrite for them.
+
+The references inside the job templates and actions are absolute, as consumers call them. ``References`` runs on
+every push to ``dev``, ``main`` and a version branch ``rN``, and expects the branch's own name in them: ``@dev`` on
+``dev``, ``@main`` on ``main``, ``@r8`` on ``r8``. On ``update/r8``, the branch carrying the rewritten references for
+the pull-request *Updating r8 from vX.Y.Z* (:ref:`JOBTMPL/UpdateVersionBranch`), it expects ``@r8`` as well.
+Commented-out references count, too. A wrong reference is reported with its file and line. Other branches (e.g.
+``claude/*``) aren't checked.
+
+.. attention::
+
+   A release merge keeps the references of ``main`` and takes a reference added on ``dev`` as it is: a new reference
+   inside a job template reaches ``main`` as ``@dev``, ``References`` fails, and the release stops before tagging. A
+   pull-request into ``main`` changing it to ``@main``, titled with the version, completes the release.
 
 
 .. _DEV/Release/UpdateBranches:
@@ -224,9 +242,3 @@ Update Branches
 A push to ``update/rN`` starts only :file:`Pipeline.yml`: the six :file:`_Checking_*.yml` workflows ignore the
 branches ``update/**``, and ``Verifications`` is skipped there, as it would wait for their runs in vain. The run
 consists of ``Prepare`` and ``References``, which checks the rewritten references before the pull-request is merged.
-
-.. note::
-
-   If a release adds an input to a job template that :file:`Pipeline.yml` passes, the run on ``update/rN`` fails at
-   startup: :file:`Pipeline.yml` calls the templates ``@rN``, which don't know the input until the pull-request is
-   merged.
