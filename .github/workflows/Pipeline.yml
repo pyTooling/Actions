@@ -23,11 +23,12 @@ concurrency:
 
 jobs:
   Prepare:
-    uses: pyTooling/Actions/.github/workflows/PrepareJob.yml@r9
+    uses: ./.github/workflows/PrepareJob.yml
 
-  # Every reference to a job template or action of this repository names the branch it is on: '@dev' on 'dev',
-  # '@main' on 'main', '@rN' on a version branch 'rN' and on its update branch 'update/rN'. Other branches (e.g.
-  # 'claude/*') aren't checked.
+  # The verification workflows and this pipeline call the job templates locally ('./.github/workflows/'), at the same
+  # commit. Every reference inside a job template or action, which consumers call, names the branch it is on: '@dev'
+  # on 'dev', '@main' on 'main', '@rN' on a version branch 'rN' and on its update branch 'update/rN'. Other branches
+  # (e.g. 'claude/*') aren't checked.
   References:
     name: 🔍 Check references to pyTooling/Actions
     runs-on: ubuntu-26.04
@@ -178,6 +179,8 @@ jobs:
                   printf -- "%s${ANSI_LIGHT_RED}[%s]${ANSI_NOCOLOR}\n" "${line}" "${result[${workflow}]}"
                   printf -- "::error title=Release::'%s' concluded '%s' for commit '%s'.\n" \
                          "${workflow}" "${result[${workflow}]}" "${{ github.sha }}"
+                  printf -- "  ↪ A re-run reuses the first attempt's artifacts: start '%s' anew\n" "${workflow}"
+                  printf -- "    on 'main' (Run workflow), then re-run the failed jobs of this pipeline.\n"
                   errorCount=$((errorCount + 1))
                 fi
               elif [[ -z "${status[${workflow}]:-}" && ${waited} -ge ${noRunTimeout} ]]; then
@@ -218,7 +221,7 @@ jobs:
           printf -- "${ANSI_LIGHT_GREEN}Every verification workflow succeeded.${ANSI_NOCOLOR}\n"
 
   TriggerTaggedRelease:
-    uses: pyTooling/Actions/.github/workflows/TagReleaseCommit.yml@r9
+    uses: ./.github/workflows/TagReleaseCommit.yml
     needs:
       - Prepare
       - References
@@ -237,7 +240,7 @@ jobs:
     secrets: inherit
 
   ReleasePage:
-    uses: pyTooling/Actions/.github/workflows/PublishReleaseNotes.yml@r9
+    uses: ./.github/workflows/PublishReleaseNotes.yml
     needs:
       - Prepare
     if: needs.Prepare.outputs.is_release_tag == 'true'
@@ -253,7 +256,7 @@ jobs:
   # Consumers pin '@r8', so every release has to move that branch. This opens the pull-request doing it, titled like
   # 'Updating r8 from v8.1.0'.
   UpdateVersionBranch:
-    uses: pyTooling/Actions/.github/workflows/UpdateVersionBranch.yml@r9
+    uses: ./.github/workflows/UpdateVersionBranch.yml
     needs:
       - Prepare
       - ReleasePage
