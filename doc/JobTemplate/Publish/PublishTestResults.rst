@@ -145,6 +145,8 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+---------------------------------------------------------------------+
 | :ref:`JOBTMPL/PublishTestResults/Input/dorny`                      | no       | string | ``'true'``                                                          |
 +--------------------------------------------------------------------+----------+--------+---------------------------------------------------------------------+
+| :ref:`JOBTMPL/PublishTestResults/Input/fail-on-error`              | no       | string | ``'true'``                                                          |
++--------------------------------------------------------------------+----------+--------+---------------------------------------------------------------------+
 | :ref:`JOBTMPL/PublishTestResults/Input/codecov`                    | no       | string | ``'false'``                                                         |
 +--------------------------------------------------------------------+----------+--------+---------------------------------------------------------------------+
 | :ref:`JOBTMPL/PublishTestResults/Input/codecov_flags`              | no       | string | ``'unittest'``                                                      |
@@ -316,6 +318,22 @@ dorny
 :Description:     Publish the merged results using :term:`Test Reporter` (:gh:`dorny/test-reporter`). |br|
                   ``'true'`` - create the report page. |br|
                   ``'false'`` - do not create it.
+
+
+.. _JOBTMPL/PublishTestResults/Input/fail-on-error:
+
+fail-on-error
+=============
+
+:Type:            string
+:Required:        no
+:Default Value:   ``'true'``
+:Possible Values: ``'true'`` / ``'false'``
+:Description:     Passed to :gh:`dorny/test-reporter` as ``fail-on-error``. |br|
+                  ``'true'`` - failed tests in the merged results fail the job, and so every job depending on it
+                  (e.g. documentation or release jobs) is skipped. |br|
+                  ``'false'`` - failed tests are reported on the report page, but the job succeeds, so the pipeline
+                  continues. Errors while publishing still fail the job.
 
 
 .. _JOBTMPL/PublishTestResults/Input/codecov:
