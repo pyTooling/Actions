@@ -29,7 +29,8 @@ This job template publishes HTML content from artifacts of other jobs to GitHub 
       (:ref:`JOBTMPL/PublishToGitHubPages/Input/pages`).
    5. Upload the merged directory as a GitHub Pages artifact
       (:ref:`JOBTMPL/PublishToGitHubPages/Input/pages`).
-   6. Deploy that artifact to GitHub Pages.
+   6. Deploy that artifact to GitHub Pages. If the deployment fails, it's retried up to two times, each 10 seconds
+      later: the deployment may not find the artifact uploaded a moment before (``No artifacts named "github-pages"``).
    7. Delete the GitHub Pages artifact (:ref:`JOBTMPL/PublishToGitHubPages/Input/cleanup`).
 
    .. note::
