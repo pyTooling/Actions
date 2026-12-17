@@ -68,9 +68,9 @@ jobs:
       id-token: write   # to verify the deployment originates from an appropriate source
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deploymentRetry.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deploymentRetry1.outputs.page_url || steps.deploymentRetry2.outputs.page_url }}
     outputs:
-      github_pages_url: ${{ steps.deployment.outputs.page_url || steps.deploymentRetry.outputs.page_url }}
+      github_pages_url: ${{ steps.deployment.outputs.page_url || steps.deploymentRetry1.outputs.page_url || steps.deploymentRetry2.outputs.page_url }}
     steps:
       - name: 📥 Download artifacts '${{ inputs.doc }}' from 'SphinxDocumentation' job
         uses: pyTooling/download-artifact@v8
@@ -112,13 +112,25 @@ jobs:
         with:
           artifact_name: ${{ inputs.pages }}
 
-      - name: ⏳ Wait for the GitHub Pages artifact to be listed
+      - name: ⏳ Wait 10 s for the GitHub Pages artifact to be listed
         if: steps.deployment.outcome == 'failure'
-        run: sleep 30
+        run: sleep 10
 
-      - name: 📖 Deploy to GitHub Pages (retry)
-        id: deploymentRetry
+      - name: 📖 Deploy to GitHub Pages (retry 1)
+        id: deploymentRetry1
         if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ inputs.pages }}
+
+      - name: ⏳ Wait 10 s for the GitHub Pages artifact to be listed
+        if: steps.deploymentRetry1.outcome == 'failure'
+        run: sleep 10
+
+      - name: 📖 Deploy to GitHub Pages (retry 2)
+        id: deploymentRetry2
+        if: steps.deploymentRetry1.outcome == 'failure'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ inputs.pages }}
