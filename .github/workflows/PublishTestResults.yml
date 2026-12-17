@@ -79,6 +79,11 @@ on:
         required: false
         default: 'true'
         type: string
+      fail-on-error:
+        description: 'Fail the job if the merged unittest results contain failed tests (Dorny Test-Reporter).'
+        required: false
+        default: 'true'
+        type: string
       codecov:
         description: 'Publish merged unittest results to Codecov.'
         required: false
@@ -142,6 +147,7 @@ jobs:
           name: ${{ inputs.report_title }}
           path: ${{ inputs.merged_junit_filename }}
           reporter: java-junit
+          fail-on-error: ${{ inputs.fail-on-error }}
 
       - name: 📊 Publish unittest results at CodeCov
         uses: codecov/codecov-action@v7
@@ -170,8 +176,13 @@ jobs:
         run: |
           exitCode=0
           if [[ "${{ steps.test-reporter.outcome }}" == "failure" ]]; then
-            printf -- '❌ Dorney/Test-Reporter: %s\n' "Failed to publish unittest results."
-            printf -- '::error title=%s::%s\n' "Dorney/Test-Reporter" "Failed to publish unittest results."
+            if [[ "${{ steps.test-reporter.outputs.failed }}" =~ ^[1-9][0-9]*$ ]]; then
+              message="${{ steps.test-reporter.outputs.failed }} failed test(s) found (set 'fail-on-error' to 'false' to accept them)."
+            else
+              message="Failed to publish unittest results."
+            fi
+            printf -- '❌ Dorney/Test-Reporter: %s\n' "${message}"
+            printf -- '::error title=%s::%s\n' "Dorney/Test-Reporter" "${message}"
             exitCode=1
           else
             printf -- '✅ Dorney/Test-Reporter: No errors to report.\n'
