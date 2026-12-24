@@ -92,7 +92,9 @@ jobs:
           submodules: true
 
       - name: 🔧 Install graphviz
-        run: sudo apt-get install -y --no-install-recommends graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
 
       - name: 🐍 Setup Python ${{ inputs.python_version }}
         uses: actions/setup-python@v7
@@ -151,7 +153,9 @@ jobs:
           submodules: true
 
       - name: 🔧 Install graphviz
-        run: sudo apt-get install -y --no-install-recommends graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
 
       - name: 🐍 Setup Python ${{ inputs.python_version }}
         uses: actions/setup-python@v7
