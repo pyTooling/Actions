@@ -138,7 +138,9 @@ jobs:
           fetch-depth: 0
 
       - name: 🔧 Install zstd
-        run: sudo apt-get install -y --no-install-recommends zstd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zstd
 
       - name: 📑 Prepare
         id: prepare
