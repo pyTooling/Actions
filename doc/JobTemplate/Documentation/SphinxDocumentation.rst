@@ -34,7 +34,7 @@ website and a LaTeX documentation. This LaTeX document can be translated using e
    Both jobs perform the same preparation:
 
    1. Checkout repository.
-   2. Install system dependencies (`graphviz <https://graphviz.org/>`__).
+   2. Update the package index and install system dependencies (`graphviz <https://graphviz.org/>`__).
    3. Setup Python (:ref:`JOBTMPL/SphinxDocumentation/Input/python_version`) and install the Python dependencies
       (:ref:`JOBTMPL/SphinxDocumentation/Input/requirements`), which must provide :term:`Sphinx`.
    4. Download the optional unit test and code coverage artifacts, so their reports can be integrated into
