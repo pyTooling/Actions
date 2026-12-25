@@ -216,7 +216,9 @@ run is short enough to read.
    ``References`` checks that every reference to a job template or action of this repository in
    :file:`.github/workflows/*.yml` points to ``@main``, and ``Verifications`` waits for the runs of the six
    :file:`_Checking_*.yml` workflows for that commit - they were started by the same push - and fails if one of them
-   didn't succeed.
+   didn't succeed. A run concluding ``failure`` is checked job by job: if every job of it, which didn't succeed, ran
+   on a macOS runner (cancelled because no runner was acquired, or failed), the workflow counts as succeeded and each
+   of these jobs is reported as a warning.
 2. ``TriggerTaggedRelease`` (:ref:`JOBTMPL/TagReleaseCommit`) tags a release commit, using the version from the
    pull-request's title.
 3. A tag created with the pipeline's token raises no ``push`` event, so the job template starts this workflow again
