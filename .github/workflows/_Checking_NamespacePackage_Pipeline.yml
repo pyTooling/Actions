@@ -29,6 +29,7 @@ jobs:
       coverage_html:       'false'
       dorny:               'true'
       documentation_steps: 'html latex pdf'
+      latex_document:      'myPackage'   # root document of 'latex_documents' in doc/conf.py
       auto_tag:            'false'
       pypi_dry_run:        'true'   # 'myPackage'/'myFramework' are fixtures - never publish them
     secrets:
