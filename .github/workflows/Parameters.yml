@@ -80,7 +80,7 @@ on:
         required: false
         default: 'windows-arm:pypy-3.11 windows-arm:pypy-3.12'
         type: string
-      can_fail_list:
+      nonblocking_list:
         description: 'Space separated list of system:python items, whose jobs may fail without failing the pipeline.'
         required: false
         default: 'macos:* macos-arm:*'
@@ -344,14 +344,14 @@ jobs:
           from textwrap import dedent
           from typing import Iterable
 
-          python_version = "${{ steps.variables.outputs.python_version }}"
-          name =           "${{ steps.variables.outputs.artifact_basename }}"
-          systems =        "${{ inputs.system_list }}".strip()
-          versions =       "${{ inputs.python_version_list }}".strip()
-          include_list =   "${{ inputs.include_list }}".strip()
-          exclude_list =   "${{ inputs.exclude_list }}".strip()
-          disable_list =   "${{ inputs.disable_list }}".strip()
-          can_fail_list =  "${{ inputs.can_fail_list }}".strip()
+          python_version =   "${{ steps.variables.outputs.python_version }}"
+          name =             "${{ steps.variables.outputs.artifact_basename }}"
+          systems =          "${{ inputs.system_list }}".strip()
+          versions =         "${{ inputs.python_version_list }}".strip()
+          include_list =     "${{ inputs.include_list }}".strip()
+          exclude_list =     "${{ inputs.exclude_list }}".strip()
+          disable_list =     "${{ inputs.disable_list }}".strip()
+          nonblocking_list = "${{ inputs.nonblocking_list }}".strip()
 
           currentMSYS2Version = "3.14"
           currentAlphaVersion = "3.16"
@@ -382,10 +382,10 @@ jobs:
           else:
             disabled = [disable.strip() for disable in disable_list.split(" ")]
 
-          if can_fail_list == "":
-            canFail = []
+          if nonblocking_list == "":
+            nonBlocking = []
           else:
-            canFail = [item.strip() for item in can_fail_list.split(" ")]
+            nonBlocking = [item.strip() for item in nonblocking_list.split(" ")]
 
           if "3.10" in versions:
             print("::warning title=Deprecated::Support for Python 3.10 ended in 2026.10.")
@@ -440,8 +440,8 @@ jobs:
           print(f"disabled ({len(disabled)}):")
           for disable in disabled:
             print(f"- {disable}")
-          print(f"can fail ({len(canFail)}):")
-          for item in canFail:
+          print(f"non-blocking ({len(nonBlocking)}):")
+          for item in nonBlocking:
             print(f"- {item}")
 
           def match(combination: str, pattern: str) -> bool:
@@ -497,7 +497,7 @@ jobs:
               "pyicon":   data["python"][version]["icon"],
               "python":   currentAlphaRelease if version == currentAlphaVersion else version,
               "envname":  data["sys"][system]["name"],
-              "can-fail": any(match(f"{system}:{version}", pattern) for pattern in canFail),
+              "non-blocking": any(match(f"{system}:{version}", pattern) for pattern in nonBlocking),
             }
             for system, version in combinations if system in data["sys"]
           ] + [
@@ -510,7 +510,7 @@ jobs:
               "pyicon":   data["python"][currentMSYS2Version]["icon"],
               "python":   version,
               "envname":  data["runtime"][runtime]["name"],
-              "can-fail": any(match(f"{runtime}:{version}", pattern) for pattern in canFail),
+              "non-blocking": any(match(f"{runtime}:{version}", pattern) for pattern in nonBlocking),
             }
             for runtime, version in combinations if runtime not in data["sys"]
           ]

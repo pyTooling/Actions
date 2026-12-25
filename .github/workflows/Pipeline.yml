@@ -135,7 +135,7 @@ jobs:
           )
 
           # A cancelled job fails its run, even if the run itself wasn't cancelled - e.g. a macOS job, for which no
-          # runner was acquired. Jobs on macOS runners don't block a release, like 'can_fail_list' of the job templates.
+          # runner was acquired. Jobs on macOS runners don't block a release, like 'nonblocking_list' of the job templates.
           # Returns 0, if every job of the run, which didn't succeed, ran on macOS. 'jobReport' lists these jobs.
           checkFailedJobs() {  # <run id>
             local jobs macOS conclusion jobName macOSCount=0 otherCount=0

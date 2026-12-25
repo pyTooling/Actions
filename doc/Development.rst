@@ -178,8 +178,8 @@ on it is ``success``. It has no effect on a job, which never started. The REST A
 conclusion ``failure`` nevertheless.
 
 The matrix jobs of :ref:`JOBTMPL/UnitTesting`, :ref:`JOBTMPL/ApplicationTesting` and :ref:`JOBTMPL/InstallPackage`
-set ``continue-on-error`` from the key ``can-fail`` of their matrix entry, which :ref:`JOBTMPL/Parameters` sets from
-:ref:`JOBTMPL/Parameters/Input/can_fail_list` (default: every macOS job). A failed macOS job is shown as failed, but
+set ``continue-on-error`` from the key ``non-blocking`` of their matrix entry, which :ref:`JOBTMPL/Parameters` sets from
+:ref:`JOBTMPL/Parameters/Input/nonblocking_list` (default: every macOS job). A failed macOS job is shown as failed, but
 doesn't skip the release jobs guarded by ``!failure() && !cancelled()``. Its failed tests are part of the merged test
 report, so :ref:`JOBTMPL/CompletePipeline` lets :ref:`JOBTMPL/PublishTestResults` fail on failed tests only, if a
 test job template itself failed.

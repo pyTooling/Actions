@@ -569,7 +569,7 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/unittest_disable_list`        | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
-| :ref:`JOBTMPL/CompletePipeline/Input/unittest_can_fail_list`       | no       | string | ``'macos:* macos-arm:*'``                                                  |
+| :ref:`JOBTMPL/CompletePipeline/Input/unittest_nonblocking_list`    | no       | string | ``'macos:* macos-arm:*'``                                                  |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/unittest_parallel`            | no       | string | ``'auto'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -607,7 +607,7 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_disable_list`         | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
-| :ref:`JOBTMPL/CompletePipeline/Input/apptest_can_fail_list`        | no       | string | ``'macos:* macos-arm:*'``                                                  |
+| :ref:`JOBTMPL/CompletePipeline/Input/apptest_nonblocking_list`     | no       | string | ``'macos:* macos-arm:*'``                                                  |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_parallel`             | no       | string | ``'auto'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -867,10 +867,10 @@ unittest_disable_list
                   For more details see :ref:`JOBTMPL/Parameters/Input/disable_list`.
 
 
-.. _JOBTMPL/CompletePipeline/Input/unittest_can_fail_list:
+.. _JOBTMPL/CompletePipeline/Input/unittest_nonblocking_list:
 
-unittest_can_fail_list
-======================
+unittest_nonblocking_list
+=========================
 
 :Type:            string
 :Required:        no
@@ -883,7 +883,7 @@ unittest_can_fail_list
                   skip the documentation, GitHub Pages, tagging, release page and PyPI jobs. An empty string makes
                   every unittest job blocking again.
 
-                  For more details see :ref:`JOBTMPL/Parameters/Input/can_fail_list`.
+                  For more details see :ref:`JOBTMPL/Parameters/Input/nonblocking_list`.
 
 
 .. _JOBTMPL/CompletePipeline/Input/unittest_parallel:
@@ -995,10 +995,10 @@ apptest_disable_list
                   For more details see :ref:`JOBTMPL/Parameters/Input/disable_list`.
 
 
-.. _JOBTMPL/CompletePipeline/Input/apptest_can_fail_list:
+.. _JOBTMPL/CompletePipeline/Input/apptest_nonblocking_list:
 
-apptest_can_fail_list
-=====================
+apptest_nonblocking_list
+========================
 
 :Type:            string
 :Required:        no
@@ -1011,7 +1011,7 @@ apptest_can_fail_list
                   skip the documentation, GitHub Pages, tagging, release page and PyPI jobs. An empty string makes
                   every application test job blocking again.
 
-                  For more details see :ref:`JOBTMPL/Parameters/Input/can_fail_list`.
+                  For more details see :ref:`JOBTMPL/Parameters/Input/nonblocking_list`.
 
 
 .. _JOBTMPL/CompletePipeline/Input/apptest_parallel:

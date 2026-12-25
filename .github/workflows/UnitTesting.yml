@@ -179,7 +179,7 @@ jobs:
   UnitTesting:
     name: ${{ matrix.sysicon }} ${{ matrix.pyicon }} Unit Tests - Python ${{ matrix.python }}
     runs-on: ${{ matrix.runs-on }}
-    continue-on-error: ${{ matrix.can-fail == true }}
+    continue-on-error: ${{ matrix.non-blocking == true }}
 
     strategy:
       fail-fast: false

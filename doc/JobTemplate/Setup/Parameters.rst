@@ -40,7 +40,7 @@ It generates output parameters containing a list of artifact names and a job mat
       (:ref:`JOBTMPL/Parameters/Input/python_version_list`, :ref:`JOBTMPL/Parameters/Input/system_list`,
       :ref:`JOBTMPL/Parameters/Input/include_list`, :ref:`JOBTMPL/Parameters/Input/exclude_list`,
       :ref:`JOBTMPL/Parameters/Input/disable_list`) and mark the jobs, which may fail
-      (:ref:`JOBTMPL/Parameters/Input/can_fail_list`).
+      (:ref:`JOBTMPL/Parameters/Input/nonblocking_list`).
    6. Verify the generated output parameters and fail on inconsistencies.
 
 .. topic:: Job Execution
@@ -192,7 +192,7 @@ Parameter Summary
 +------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/Parameters/Input/disable_list`         | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
 +------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
-| :ref:`JOBTMPL/Parameters/Input/can_fail_list`        | no       | string | ``'macos:* macos-arm:*'``                                                  |
+| :ref:`JOBTMPL/Parameters/Input/nonblocking_list`     | no       | string | ``'macos:* macos-arm:*'``                                                  |
 +------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/Parameters/Input/ubuntu_image`         | no       | string | ``'ubuntu-26.04'``                                                         |
 +------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -497,10 +497,10 @@ disable_list
                      :width: 400px
 
 
-.. _JOBTMPL/Parameters/Input/can_fail_list:
+.. _JOBTMPL/Parameters/Input/nonblocking_list:
 
-can_fail_list
-=============
+nonblocking_list
+================
 
 :Type:            string
 :Required:        no
@@ -509,7 +509,7 @@ can_fail_list
                   Python version.
 :Description:     List of space-separated ``<system>:<python_version>`` tuples, whose jobs may fail without failing
                   the pipeline. |br|
-                  Each matching job gets ``"can-fail": true`` in :ref:`JOBTMPL/Parameters/Output/python_jobs`, which
+                  Each matching job gets ``"non-blocking": true`` in :ref:`JOBTMPL/Parameters/Output/python_jobs`, which
                   :ref:`JOBTMPL/UnitTesting`, :ref:`JOBTMPL/ApplicationTesting` and :ref:`JOBTMPL/InstallPackage`
                   translate to ``continue-on-error``: such a job is still executed and shown as failed, but the job
                   template's result is ``success``, so release jobs depending on it aren't skipped. |br|
@@ -523,7 +523,7 @@ can_fail_list
                          uses: pyTooling/Actions/.github/workflows/Parameters.yml@r9
                          with:
                            package_name:  myPackage
-                           can_fail_list: "macos-arm:* *:pypy-3.11"
+                           nonblocking_list: "macos-arm:* *:pypy-3.11"
 
 
 .. _JOBTMPL/Parameters/Input/ubuntu_image:
@@ -771,8 +771,8 @@ python_jobs
                   :pyicon:  icon for CPython or pypy
                   :python:  Python version
                   :envname: full name of the selected environment
-                  :can-fail: ``true``, if the job may fail without failing the pipeline
-                             (:ref:`JOBTMPL/Parameters/Input/can_fail_list`)
+                  :non-blocking: ``true``, if the job may fail without failing the pipeline
+                             (:ref:`JOBTMPL/Parameters/Input/nonblocking_list`)
 :Example:
                   .. code-block:: yaml
 
@@ -824,37 +824,37 @@ python_jobs
                   .. code-block:: json
 
                      [
-                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "Linux (x86-64)",                  "can-fail": false },
-                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "Linux (x86-64)",                  "can-fail": false },
-                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "Linux (x86-64)",                  "can-fail": false },
-                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "Linux (x86-64)",                  "can-fail": false },
-                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)",                  "can-fail": false },
-                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "Linux (aarch64)",                 "can-fail": false },
-                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "Linux (aarch64)",                 "can-fail": false },
-                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "Linux (aarch64)",                 "can-fail": false },
-                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "Linux (aarch64)",                 "can-fail": false },
-                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "Linux (aarch64)",                 "can-fail": false },
-                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🔴", "python": "3.11", "envname": "Windows (x86-64)",                "can-fail": false },
-                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟠", "python": "3.12", "envname": "Windows (x86-64)",                "can-fail": false },
-                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟡", "python": "3.13", "envname": "Windows (x86-64)",                "can-fail": false },
-                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.14", "envname": "Windows (x86-64)",                "can-fail": false },
-                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.15", "envname": "Windows (x86-64)",                "can-fail": false },
-                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🔴", "python": "3.11", "envname": "Windows (aarch64)",               "can-fail": false },
-                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟠", "python": "3.12", "envname": "Windows (aarch64)",               "can-fail": false },
-                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟡", "python": "3.13", "envname": "Windows (aarch64)",               "can-fail": false },
-                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.14", "envname": "Windows (aarch64)",               "can-fail": false },
-                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.15", "envname": "Windows (aarch64)",               "can-fail": false },
-                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "macOS (x86-64)",                  "can-fail": true  },
-                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "macOS (x86-64)",                  "can-fail": true  },
-                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "macOS (x86-64)",                  "can-fail": true  },
-                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "macOS (x86-64)",                  "can-fail": true  },
-                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "macOS (x86-64)",                  "can-fail": true  },
-                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "macOS (aarch64)",                 "can-fail": true  },
-                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "macOS (aarch64)",                 "can-fail": true  },
-                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "macOS (aarch64)",                 "can-fail": true  },
-                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "macOS (aarch64)",                 "can-fail": true  },
-                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "macOS (aarch64)",                 "can-fail": true  },
-                       {"sysicon": "🪟🟨", "system": "msys2",       "runs-on": "windows-2025",     "runtime": "UCRT64", "shell": "msys2 {0}", "pyicon": "🟢", "python": "3.14", "envname": "Windows+MSYS2 (x86-64) - UCRT64", "can-fail": false }
+                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "Linux (x86-64)",                  "non-blocking": false },
+                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "Linux (x86-64)",                  "non-blocking": false },
+                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "Linux (x86-64)",                  "non-blocking": false },
+                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "Linux (x86-64)",                  "non-blocking": false },
+                       {"sysicon": "🐧",   "system": "ubuntu",      "runs-on": "ubuntu-26.04",     "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)",                  "non-blocking": false },
+                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "Linux (aarch64)",                 "non-blocking": false },
+                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "Linux (aarch64)",                 "non-blocking": false },
+                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "Linux (aarch64)",                 "non-blocking": false },
+                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "Linux (aarch64)",                 "non-blocking": false },
+                       {"sysicon": "⛄",   "system": "ubuntu-arm",  "runs-on": "ubuntu-26.04-arm", "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "Linux (aarch64)",                 "non-blocking": false },
+                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🔴", "python": "3.11", "envname": "Windows (x86-64)",                "non-blocking": false },
+                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟠", "python": "3.12", "envname": "Windows (x86-64)",                "non-blocking": false },
+                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟡", "python": "3.13", "envname": "Windows (x86-64)",                "non-blocking": false },
+                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.14", "envname": "Windows (x86-64)",                "non-blocking": false },
+                       {"sysicon": "🪟",   "system": "windows",     "runs-on": "windows-2025",     "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.15", "envname": "Windows (x86-64)",                "non-blocking": false },
+                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🔴", "python": "3.11", "envname": "Windows (aarch64)",               "non-blocking": false },
+                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟠", "python": "3.12", "envname": "Windows (aarch64)",               "non-blocking": false },
+                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟡", "python": "3.13", "envname": "Windows (aarch64)",               "non-blocking": false },
+                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.14", "envname": "Windows (aarch64)",               "non-blocking": false },
+                       {"sysicon": "🏢",   "system": "windows-arm", "runs-on": "windows-11-arm",   "runtime": "native", "shell": "pwsh",      "pyicon": "🟢", "python": "3.15", "envname": "Windows (aarch64)",               "non-blocking": false },
+                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "macOS (x86-64)",                  "non-blocking": true  },
+                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "macOS (x86-64)",                  "non-blocking": true  },
+                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "macOS (x86-64)",                  "non-blocking": true  },
+                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "macOS (x86-64)",                  "non-blocking": true  },
+                       {"sysicon": "🍎",   "system": "macos",       "runs-on": "macos-15-intel",   "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "macOS (x86-64)",                  "non-blocking": true  },
+                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🔴", "python": "3.11", "envname": "macOS (aarch64)",                 "non-blocking": true  },
+                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟠", "python": "3.12", "envname": "macOS (aarch64)",                 "non-blocking": true  },
+                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟡", "python": "3.13", "envname": "macOS (aarch64)",                 "non-blocking": true  },
+                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.14", "envname": "macOS (aarch64)",                 "non-blocking": true  },
+                       {"sysicon": "🍏",   "system": "macos-arm",   "runs-on": "macos-15",         "runtime": "native", "shell": "bash",      "pyicon": "🟢", "python": "3.15", "envname": "macOS (aarch64)",                 "non-blocking": true  },
+                       {"sysicon": "🪟🟨", "system": "msys2",       "runs-on": "windows-2025",     "runtime": "UCRT64", "shell": "msys2 {0}", "pyicon": "🟢", "python": "3.14", "envname": "Windows+MSYS2 (x86-64) - UCRT64", "non-blocking": false }
                      ]
 
 
