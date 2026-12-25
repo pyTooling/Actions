@@ -212,6 +212,8 @@ jobs
                   :pyicon:  icon for CPython or pypy
                   :python:  Python version
                   :envname: full name of the selected environment
+                  :can-fail: optional; ``true``, if the job may fail without failing this job template
+                             (``continue-on-error``)
 :Description:     A JSON encoded job matrix to run multiple Python job variations. |br|
                   Usually taken from :ref:`JOBTMPL/Parameters/Output/python_jobs`.
 

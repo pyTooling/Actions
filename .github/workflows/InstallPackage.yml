@@ -41,6 +41,7 @@ jobs:
   PackageInstallation:
     name: ${{ matrix.sysicon }} ${{ matrix.pyicon }} Package installation using Python ${{ matrix.python }}
     runs-on: ${{ matrix.runs-on }}
+    continue-on-error: ${{ matrix.can-fail == true }}
 
     strategy:
       fail-fast: false

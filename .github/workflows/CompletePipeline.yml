@@ -68,6 +68,11 @@ on:
         required: false
         default: 'windows-arm:pypy-3.11 windows-arm:pypy-3.12'
         type: string
+      unittest_can_fail_list:
+        description: 'Space separated list of system:python items, whose test jobs may fail without blocking a release.'
+        required: false
+        default: 'macos:* macos-arm:*'
+        type: string
       unittest_parallel:
         description: 'Number of pytest-xdist workers for unit tests: ''auto'', a number, or ''false'' (serial).'
         required: false
@@ -107,6 +112,11 @@ on:
         description: 'Space separated list of system:python items to be disabled from the list of test.'
         required: false
         default: 'windows-arm:pypy-3.11 windows-arm:pypy-3.12'
+        type: string
+      apptest_can_fail_list:
+        description: 'Space separated list of system:python items, whose test jobs may fail without blocking a release.'
+        required: false
+        default: 'macos:* macos-arm:*'
         type: string
       apptest_parallel:
         description: 'Number of pytest-xdist workers for application tests: ''auto'', a number, or ''false'' (serial).'
@@ -251,6 +261,7 @@ jobs:
       include_list:        ${{ inputs.unittest_include_list }}
       exclude_list:        ${{ inputs.unittest_exclude_list }}
       disable_list:        ${{ inputs.unittest_disable_list }}
+      can_fail_list:       ${{ inputs.unittest_can_fail_list }}
       documentation_steps: ${{ inputs.documentation_steps }}
 
   AppTestingParams:
@@ -266,6 +277,7 @@ jobs:
       include_list:        ${{ inputs.apptest_include_list }}
       exclude_list:        ${{ inputs.apptest_exclude_list }}
       disable_list:        ${{ inputs.apptest_disable_list }}
+      can_fail_list:       ${{ inputs.apptest_can_fail_list }}
 
   InstallParams:
     uses: pyTooling/Actions/.github/workflows/Parameters.yml@dev
@@ -279,6 +291,7 @@ jobs:
       include_list:        ${{ inputs.unittest_include_list }}
       exclude_list:        ${{ inputs.unittest_exclude_list }}
       disable_list:        ${{ inputs.unittest_disable_list }}
+      can_fail_list:       ${{ inputs.unittest_can_fail_list }}
       documentation_steps: 'none'
 
   VersionCheck:
@@ -419,6 +432,8 @@ jobs:
       additional_merge_args: '"--pytest=rewrite-dunder-init;reduce-depth:pytest.tests"'
       merged_junit_filename:  ${{ fromJson(needs.ConfigParams.outputs.unittest_merged_report_xml).filename }}
       merged_junit_artifact:  ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).unittesting_xml }}
+      # failed tests of 'can-fail' jobs alone don't fail this job
+      fail-on-error:          ${{ needs.UnitTesting.result == 'failure' || needs.AppTesting.result == 'failure' }}
       dorny:                  ${{ inputs.dorny }}
       codecov:                ${{ inputs.codecov }}
     secrets:

@@ -80,6 +80,11 @@ on:
         required: false
         default: 'windows-arm:pypy-3.11 windows-arm:pypy-3.12'
         type: string
+      can_fail_list:
+        description: 'Space separated list of system:python items, whose jobs may fail without failing the pipeline.'
+        required: false
+        default: 'macos:* macos-arm:*'
+        type: string
       ubuntu_image:
         description: 'The used GitHub Action image for Ubuntu (x86-64) based jobs.'
         required: false
@@ -346,6 +351,7 @@ jobs:
           include_list =   "${{ inputs.include_list }}".strip()
           exclude_list =   "${{ inputs.exclude_list }}".strip()
           disable_list =   "${{ inputs.disable_list }}".strip()
+          can_fail_list =  "${{ inputs.can_fail_list }}".strip()
 
           currentMSYS2Version = "3.14"
           currentAlphaVersion = "3.16"
@@ -375,6 +381,11 @@ jobs:
             disabled = []
           else:
             disabled = [disable.strip() for disable in disable_list.split(" ")]
+
+          if can_fail_list == "":
+            canFail = []
+          else:
+            canFail = [item.strip() for item in can_fail_list.split(" ")]
 
           if "3.10" in versions:
             print("::warning title=Deprecated::Support for Python 3.10 ended in 2026.10.")
@@ -429,6 +440,9 @@ jobs:
           print(f"disabled ({len(disabled)}):")
           for disable in disabled:
             print(f"- {disable}")
+          print(f"can fail ({len(canFail)}):")
+          for item in canFail:
+            print(f"- {item}")
 
           def match(combination: str, pattern: str) -> bool:
               system, version = combination.split(":")
@@ -475,26 +489,28 @@ jobs:
 
           jobs = [
             {
-              "sysicon": data["sys"][system]["icon"],
-              "system":  system,
-              "runs-on": data["sys"][system]["runs-on"],
-              "runtime": "native",
-              "shell":   data["sys"][system]["shell"],
-              "pyicon":  data["python"][version]["icon"],
-              "python":  currentAlphaRelease if version == currentAlphaVersion else version,
-              "envname": data["sys"][system]["name"],
+              "sysicon":  data["sys"][system]["icon"],
+              "system":   system,
+              "runs-on":  data["sys"][system]["runs-on"],
+              "runtime":  "native",
+              "shell":    data["sys"][system]["shell"],
+              "pyicon":   data["python"][version]["icon"],
+              "python":   currentAlphaRelease if version == currentAlphaVersion else version,
+              "envname":  data["sys"][system]["name"],
+              "can-fail": any(match(f"{system}:{version}", pattern) for pattern in canFail),
             }
             for system, version in combinations if system in data["sys"]
           ] + [
             {
-              "sysicon": data["runtime"][runtime]["icon"],
-              "system":  "msys2",
-              "runs-on": "${{ inputs.windows_image }}",
-              "runtime": runtime.upper(),
-              "shell":   "msys2 {0}",
-              "pyicon":  data["python"][currentMSYS2Version]["icon"],
-              "python":  version,
-              "envname": data["runtime"][runtime]["name"],
+              "sysicon":  data["runtime"][runtime]["icon"],
+              "system":   "msys2",
+              "runs-on":  "${{ inputs.windows_image }}",
+              "runtime":  runtime.upper(),
+              "shell":    "msys2 {0}",
+              "pyicon":   data["python"][currentMSYS2Version]["icon"],
+              "python":   version,
+              "envname":  data["runtime"][runtime]["name"],
+              "can-fail": any(match(f"{runtime}:{version}", pattern) for pattern in canFail),
             }
             for runtime, version in combinations if runtime not in data["sys"]
           ]

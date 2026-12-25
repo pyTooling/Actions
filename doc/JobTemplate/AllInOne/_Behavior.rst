@@ -6,7 +6,9 @@
    :ref:`JOBTMPL/CompletePipeline/Input/unittest_system_list`,
    :ref:`JOBTMPL/CompletePipeline/Input/unittest_include_list`,
    :ref:`JOBTMPL/CompletePipeline/Input/unittest_exclude_list`,
-   :ref:`JOBTMPL/CompletePipeline/Input/unittest_disable_list`).
+   :ref:`JOBTMPL/CompletePipeline/Input/unittest_disable_list`) and mark the jobs, which may fail
+   (:ref:`JOBTMPL/CompletePipeline/Input/unittest_can_fail_list`,
+   :ref:`JOBTMPL/CompletePipeline/Input/apptest_can_fail_list`).
 4. Verify that the version in the Python code matches the version derived from the tag or pull-request title
    (:ref:`JOBTMPL/CompletePipeline/Input/version_file`), and on a release commit, that PyPI has no release of this
    version yet (:ref:`JOBTMPL/CompletePipeline/Input/check_pypi_duplicate`). |br|
@@ -45,6 +47,12 @@
 
 Steps 17 to 19 form the release path: step 17 runs on the release branch and creates the tag, steps 18 and 19 run in
 the tag pipeline that this tag triggers.
+
+A job of steps 5, 10 or 11 marked as *can fail* - by default every macOS job - doesn't block steps 14 to 19: it is
+executed and shown as failed, but its failure and its failed tests don't skip the documentation, GitHub Pages and the
+release path. A job, which GitHub cancels because no runner was acquired for it, doesn't block them either, because a
+cancelled job is no failure (``failure()`` is ``false``) and the pipeline itself isn't cancelled (``cancelled()`` is
+``false``). A pipeline cancelled as a whole blocks them.
 
 Steps 8, 11, 13, 14, 15, 16, 17 and 20 can be switched off by the parameters listed with them. A step that is
 switched off is *skipped*; every other step is executed as usual. Steps 1 to 7, 9, 10, 12, 18 and 19 are always

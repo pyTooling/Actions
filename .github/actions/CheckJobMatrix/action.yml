@@ -26,6 +26,11 @@ inputs:
     description:
     type: string
     required: true
+  expected-can-fail-jobs:
+    description: 'JSON list of system:python items marked as can-fail. Not checked, if empty.'
+    type: string
+    required: false
+    default: ''
   generated-default-version:
     description:
     type: string
@@ -53,6 +58,7 @@ runs:
         expectedSystems =  json_loads("""${{ inputs.expected-systems }}""".replace("'", '"'))
         excludedJobs =     json_loads("""${{ inputs.expected-exclude-jobs }}""".replace("'", '"'))
         includeJobs =      json_loads("""${{ inputs.expected-include-jobs }}""".replace("'", '"'))
+        canFailInput =                """${{ inputs.expected-can-fail-jobs }}""".strip()
         expectedJobs = sorted([f"{system}:{python}" for system in expectedSystems for python in expectedPythons if f"{system}:{python}" not in excludedJobs] + includeJobs)
 
         errors = 0
@@ -84,6 +90,15 @@ runs:
               errors += 1
             else:
               print(f"  ☑ Job as expected: {actual}.")
+
+        if canFailInput != "":
+          expectedCanFail = sorted(json_loads(canFailInput.replace("'", '"')))
+          actualCanFail = sorted([f"{job['system'] if job['system'] != 'msys2' else job['runtime'].lower()}:{job['python']}" for job in actualPythonJobs if job.get("can-fail", False)])
+          if actualCanFail != expectedCanFail:
+            print(f"❌ Jobs marked 'can-fail' don't match: {actualCanFail} != {expectedCanFail}.")
+            errors += 1
+          else:
+            print(f"✅ Jobs marked 'can-fail' as expected: {actualCanFail}.")
 
         if errors == 0:
           print("✅ All checks PASSED.")

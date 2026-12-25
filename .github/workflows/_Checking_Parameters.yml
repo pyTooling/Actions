@@ -56,6 +56,15 @@ jobs:
       system_list: "ubuntu windows macos macos-arm"
       disable_list: "windows:3.14 windows:3.15"
 
+  Params_CanFail:
+    uses: ./.github/workflows/Parameters.yml
+    with:
+      name: Example
+      python_version_list: "3.14"                                # py-1
+      system_list: "ubuntu macos macos-arm ucrt64"
+      include_list: "ubuntu:3.15"
+      can_fail_list: "macos-arm:* ucrt64:* *:3.15"
+
   Params_All:
     uses: ./.github/workflows/Parameters.yml
     with:
@@ -189,6 +198,7 @@ jobs:
           expected-systems:         '["ubuntu", "macos", "macos-arm"]'
           expected-exclude-jobs:    '[]'
           expected-include-jobs:    '[]'
+          expected-can-fail-jobs:   '["macos:3.14", "macos-arm:3.14"]'
           generated-default-version: ${{ needs.Params_Exclude.outputs.python_version }}
           generated-jobmatrix:       ${{ needs.Params_Exclude.outputs.python_jobs }}
 
@@ -213,6 +223,29 @@ jobs:
           expected-include-jobs:    '[]'
           generated-default-version: ${{ needs.Params_Disable.outputs.python_version }}
           generated-jobmatrix:       ${{ needs.Params_Disable.outputs.python_jobs }}
+
+  Params_Check_CanFail:
+    needs:
+      - Params_CanFail
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: python
+    steps:
+      - name: Checkout repository to access local Action
+        uses: actions/checkout@v7
+
+      - name: Checking job matrix from 'Params_CanFail'
+        uses: ./.github/actions/CheckJobMatrix
+        with:
+          expected-default-version: '3.15'
+          expected-python-versions: '["3.14"]'
+          expected-systems:         '["ubuntu", "macos", "macos-arm"]'
+          expected-exclude-jobs:    '[]'
+          expected-include-jobs:    '["ucrt64:3.14", "ubuntu:3.15"]'
+          expected-can-fail-jobs:   '["macos-arm:3.14", "ucrt64:3.14", "ubuntu:3.15"]'
+          generated-default-version: ${{ needs.Params_CanFail.outputs.python_version }}
+          generated-jobmatrix:       ${{ needs.Params_CanFail.outputs.python_jobs }}
 
   Params_Check_Version:
     needs:

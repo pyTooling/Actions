@@ -159,6 +159,32 @@ line, so a condition can be read - and reviewed - without horizontal scrolling:
      }}
 
 
+.. _DEV/ConditionalJobs/CancelledJobs:
+
+Cancelled Jobs and Jobs, which may Fail
+=======================================
+
+A job, for which GitHub acquired no runner (*The job was not acquired by Runner of type hosted even after multiple
+attempts*), concludes ``cancelled``, while the pipeline itself is not cancelled. For the jobs depending on it -
+directly or transitively - ``success()``, ``failure()`` and ``cancelled()`` are all ``false``, and
+``needs.<job>.result`` of a job template running it in its matrix is ``cancelled``:
+
+* ``!failure() && !cancelled()`` and ``!cancelled()`` run the job,
+* ``success() || failure()`` and the implicit ``success()`` skip it, and
+* the pipeline concludes ``failure``.
+
+``continue-on-error: true`` on a job lets the pipeline pass if that job fails, and its result for the jobs depending
+on it is ``success``. It has no effect on a job, which never started. The REST API lists such a failed job with the
+conclusion ``failure`` nevertheless.
+
+The matrix jobs of :ref:`JOBTMPL/UnitTesting`, :ref:`JOBTMPL/ApplicationTesting` and :ref:`JOBTMPL/InstallPackage`
+set ``continue-on-error`` from the key ``can-fail`` of their matrix entry, which :ref:`JOBTMPL/Parameters` sets from
+:ref:`JOBTMPL/Parameters/Input/can_fail_list` (default: every macOS job). A failed macOS job is shown as failed, but
+doesn't skip the release jobs guarded by ``!failure() && !cancelled()``. Its failed tests are part of the merged test
+report, so :ref:`JOBTMPL/CompletePipeline` lets :ref:`JOBTMPL/PublishTestResults` fail on failed tests only, if a
+test job template itself failed.
+
+
 .. _DEV/ConditionalJobs/Verification:
 
 Verification

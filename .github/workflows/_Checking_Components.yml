@@ -107,3 +107,31 @@ jobs:
             errors=$((errors + 1))
           fi
           [[ ${errors} -eq 0 ]] || exit 1
+
+  CanFail:
+    uses: ./.github/workflows/UnitTesting.yml
+    with:
+      jobs: >-
+        [
+          { "sysicon": "🐧", "system": "ubuntu", "runs-on": "ubuntu-26.04", "runtime": "native", "shell": "bash",
+            "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)", "can-fail": true
+          }
+        ]
+      ubuntu_before_script: 'printf -- "%s\n" "This job fails on purpose."; exit 1'
+
+  CanFailResult:
+    name: 🔍 Check 'can-fail' of UnitTesting
+    runs-on: ubuntu-26.04
+    needs:
+      - CanFail
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check that a failed job marked 'can-fail' doesn't fail the job template
+        env:
+          RESULT: ${{ needs.CanFail.result }}
+        run: |
+          printf -- 'result: %s\n' "${RESULT}"
+          if [[ "${RESULT}" != "success" ]]; then
+            printf -- "::error title=CanFailResult::Expected 'success', got '%s'.\n" "${RESULT}"
+            exit 1
+          fi
