@@ -432,7 +432,7 @@ jobs:
       additional_merge_args: '"--pytest=rewrite-dunder-init;reduce-depth:pytest.tests"'
       merged_junit_filename:  ${{ fromJson(needs.ConfigParams.outputs.unittest_merged_report_xml).filename }}
       merged_junit_artifact:  ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).unittesting_xml }}
-      # failed tests of 'non-blocking' jobs alone don't fail this job
+      # failed tests of 'nonblocking' jobs alone don't fail this job
       fail-on-error:          ${{ needs.UnitTesting.result == 'failure' || needs.AppTesting.result == 'failure' }}
       dorny:                  ${{ inputs.dorny }}
       codecov:                ${{ inputs.codecov }}

@@ -113,20 +113,20 @@ jobs:
     with:
       jobs: >-
         [
-          { "sysicon": "🐧", "system": "ubuntu", "runs-on": "ubuntu-26.04", "runtime": "native", "shell": "bash", "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)", "non-blocking": true }
+          { "sysicon": "🐧", "system": "ubuntu", "runs-on": "ubuntu-26.04", "runtime": "native", "shell": "bash", "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)", "nonblocking": true }
         ]
       ubuntu_before_script: |
         printf -- "%s\n" "This job fails on purpose."
         exit 1
 
   NonBlockingResult:
-    name: 🔍 Check 'non-blocking' of UnitTesting
+    name: 🔍 Check 'nonblocking' of UnitTesting
     runs-on: ubuntu-26.04
     needs:
       - NonBlocking
     if: ${{ !cancelled() }}
     steps:
-      - name: Check that a failed job marked 'non-blocking' doesn't fail the job template
+      - name: Check that a failed job marked 'nonblocking' doesn't fail the job template
         env:
           RESULT: ${{ needs.NonBlocking.result }}
         run: |

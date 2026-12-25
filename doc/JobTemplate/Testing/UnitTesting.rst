@@ -222,16 +222,16 @@ jobs
 :Default Value:   — — — —
 :Possible Values: A JSON string with an array of dictionaries with the following key-value pairs:
 
-                  :sysicon:      icon to display
-                  :system:       name of the system
-                  :runs-on:      virtual machine image and base operating system
-                  :runtime:      name of the runtime environment if not running natively on the VM image
-                  :shell:        name of the shell
-                  :pyicon:       icon for CPython or pypy
-                  :python:       Python version
-                  :envname:      full name of the selected environment
-                  :non-blocking: optional; ``true``, if the job may fail without failing this job template
-                                 (``continue-on-error``)
+                  :sysicon:     icon to display
+                  :system:      name of the system
+                  :runs-on:     virtual machine image and base operating system
+                  :runtime:     name of the runtime environment if not running natively on the VM image
+                  :shell:       name of the shell
+                  :pyicon:      icon for CPython or pypy
+                  :python:      Python version
+                  :envname:     full name of the selected environment
+                  :nonblocking: optional; ``true``, if the job may fail without failing this job template
+                                (``continue-on-error``)
 :Description:     A JSON encoded job matrix to run multiple Python job variations.
 
 

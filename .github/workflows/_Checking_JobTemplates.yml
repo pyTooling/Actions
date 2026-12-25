@@ -266,7 +266,7 @@ jobs:
       additional_merge_args:  '-d "--pytest=rewrite-dunder-init;reduce-depth:pytest.tests.unit;reduce-depth:pytest.tests.platform;reduce-depth:pytest.tests.app"'
       testsuite-summary-name: ${{ needs.UnitTestingParams.outputs.package_fullname }}
       merged_junit_artifact:  ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).unittesting_xml }}
-      # failed tests of 'non-blocking' jobs alone don't fail this job
+      # failed tests of 'nonblocking' jobs alone don't fail this job
       fail-on-error: >-
         ${{ needs.UnitTesting.result == 'failure' || needs.PlatformTesting.result == 'failure'
          || needs.AppTesting.result == 'failure' }}
