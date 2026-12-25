@@ -569,6 +569,8 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/unittest_disable_list`        | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
+| :ref:`JOBTMPL/CompletePipeline/Input/unittest_nonblocking_list`    | no       | string | ``'macos:* macos-arm:*'``                                                  |
++--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/unittest_parallel`            | no       | string | ``'auto'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_python_version`       | no       | string | ``'3.15'``                                                                 |
@@ -578,6 +580,8 @@ Parameter Summary
 | :ref:`JOBTMPL/CompletePipeline/Input/pylint`                       | no       | string | ``'false'``                                                                |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/documentation_steps`          | no       | string | ``'html pages'``                                                           |
++--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
+| :ref:`JOBTMPL/CompletePipeline/Input/latex_document`               | no       | string | ``''``                                                                     |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/miktex_image`                 | no       | string | ``'pytooling/miktex:sphinx'``                                              |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -604,6 +608,8 @@ Parameter Summary
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_exclude_list`         | no       | string | ``'windows-arm:3.10'``                                                     |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_disable_list`         | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
++--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
+| :ref:`JOBTMPL/CompletePipeline/Input/apptest_nonblocking_list`     | no       | string | ``'macos:* macos-arm:*'``                                                  |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_parallel`             | no       | string | ``'auto'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -863,6 +869,25 @@ unittest_disable_list
                   For more details see :ref:`JOBTMPL/Parameters/Input/disable_list`.
 
 
+.. _JOBTMPL/CompletePipeline/Input/unittest_nonblocking_list:
+
+unittest_nonblocking_list
+=========================
+
+:Type:            string
+:Required:        no
+:Default Value:   ``'macos:* macos-arm:*'``
+:Possible Values: A space separated list of ``<system>:<python_version>`` tuples. ``*`` matches any system or any
+                  Python version.
+:Description:     List of space-separated ``<system>:<python_version>`` tuples, whose unittest jobs may fail without
+                  blocking the release jobs. |br|
+                  Such a job is still executed and shown as failed, but neither its failure nor its failed tests
+                  skip the documentation, GitHub Pages, tagging, release page and PyPI jobs. An empty string makes
+                  every unittest job blocking again.
+
+                  For more details see :ref:`JOBTMPL/Parameters/Input/nonblocking_list`.
+
+
 .. _JOBTMPL/CompletePipeline/Input/unittest_parallel:
 
 unittest_parallel
@@ -970,6 +995,25 @@ apptest_disable_list
                   Each disabled item creates a warning in the workflow log.
 
                   For more details see :ref:`JOBTMPL/Parameters/Input/disable_list`.
+
+
+.. _JOBTMPL/CompletePipeline/Input/apptest_nonblocking_list:
+
+apptest_nonblocking_list
+========================
+
+:Type:            string
+:Required:        no
+:Default Value:   ``'macos:* macos-arm:*'``
+:Possible Values: A space separated list of ``<system>:<python_version>`` tuples. ``*`` matches any system or any
+                  Python version.
+:Description:     List of space-separated ``<system>:<python_version>`` tuples, whose application test jobs may fail without
+                  blocking the release jobs. |br|
+                  Such a job is still executed and shown as failed, but neither its failure nor its failed tests
+                  skip the documentation, GitHub Pages, tagging, release page and PyPI jobs. An empty string makes
+                  every application test job blocking again.
+
+                  For more details see :ref:`JOBTMPL/Parameters/Input/nonblocking_list`.
 
 
 .. _JOBTMPL/CompletePipeline/Input/apptest_parallel:
@@ -1112,6 +1156,24 @@ documentation_steps
 
                      ``pages`` additionally requires the pipeline's ref to match
                      :ref:`JOBTMPL/CompletePipeline/Input/publish_pages_on`.
+
+
+.. _JOBTMPL/CompletePipeline/Input/latex_document:
+
+latex_document
+==============
+
+:Type:            string
+:Required:        no
+:Default Value:   ``''``
+:Possible Values: Any valid document name.
+:Description:     Name of the LaTeX root document without ``*.tex`` extension, as written by ``latex_documents`` in
+                  :file:`doc/conf.py`. |br|
+                  Forwarded to :ref:`JOBTMPL/LaTeXDocumentation/Input/document`. |br|
+                  In case this parameter is an empty string, the package's full name is used: the value of
+                  :ref:`JOBTMPL/CompletePipeline/Input/package_name` for a simple Python package, **or**
+                  ``<package_namespace>.<package_name>`` for a Python namespace package (see
+                  :ref:`JOBTMPL/CompletePipeline/Input/package_namespace`).
 
 
 .. _JOBTMPL/CompletePipeline/Input/miktex_image:
@@ -1309,8 +1371,24 @@ cleanup
 :Default Value:   ``'true'``
 :Possible Values: ``'true'`` / ``'false'``
 :Description:     Remove intermediate artifacts once they were merged or consumed. |br|
-                  ``'true'`` - delete them. |br|
+                  ``'true'`` - delete them, if the jobs producing and consuming them succeeded. |br|
                   ``'false'`` - keep them, which helps debugging artifact handovers between jobs.
+
+                  The input controls every deletion of the pipeline:
+
+                  * ``IntermediateCleanUp`` deletes the per-matrix-job unit test reports and SQLite coverage
+                    databases, after :ref:`JOBTMPL/PublishTestResults` and :ref:`JOBTMPL/PublishCoverageResults`
+                    merged them.
+                  * ``ArtifactCleanUp`` deletes the remaining reports, the documentation and - except on a release
+                    tag - the package at the end of the pipeline.
+                  * :ref:`JOBTMPL/PublishToGitHubPages` deletes the GitHub Pages artifact after deployment
+                    (:ref:`JOBTMPL/PublishToGitHubPages/Input/cleanup`).
+                  * :ref:`JOBTMPL/PublishOnPyPI` deletes the package artifact after the upload
+                    (:ref:`JOBTMPL/PublishOnPyPI/Input/cleanup`).
+
+                  ``IntermediateCleanUp`` and ``ArtifactCleanUp`` are skipped, if a job they depend on failed or was
+                  cancelled - e.g. a macOS job, for which no runner was acquired. The artifacts are kept, so *Re-run
+                  failed jobs* finds them. Per-matrix-job artifacts are uploaded with a retention period of one day.
 
 
 .. _JOBTMPL/CompletePipeline/Secrets:

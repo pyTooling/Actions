@@ -80,6 +80,11 @@ on:
         required: false
         default: 'windows-arm:pypy-3.11 windows-arm:pypy-3.12'
         type: string
+      nonblocking_list:
+        description: 'Space separated list of system:python items, whose jobs may fail without failing the pipeline.'
+        required: false
+        default: 'macos:* macos-arm:*'
+        type: string
       ubuntu_image:
         description: 'The used GitHub Action image for Ubuntu (x86-64) based jobs.'
         required: false
@@ -339,13 +344,14 @@ jobs:
           from textwrap import dedent
           from typing import Iterable
 
-          python_version = "${{ steps.variables.outputs.python_version }}"
-          name =           "${{ steps.variables.outputs.artifact_basename }}"
-          systems =        "${{ inputs.system_list }}".strip()
-          versions =       "${{ inputs.python_version_list }}".strip()
-          include_list =   "${{ inputs.include_list }}".strip()
-          exclude_list =   "${{ inputs.exclude_list }}".strip()
-          disable_list =   "${{ inputs.disable_list }}".strip()
+          python_version =   "${{ steps.variables.outputs.python_version }}"
+          name =             "${{ steps.variables.outputs.artifact_basename }}"
+          systems =          "${{ inputs.system_list }}".strip()
+          versions =         "${{ inputs.python_version_list }}".strip()
+          include_list =     "${{ inputs.include_list }}".strip()
+          exclude_list =     "${{ inputs.exclude_list }}".strip()
+          disable_list =     "${{ inputs.disable_list }}".strip()
+          nonblocking_list = "${{ inputs.nonblocking_list }}".strip()
 
           currentMSYS2Version = "3.14"
           currentAlphaVersion = "3.16"
@@ -376,6 +382,11 @@ jobs:
           else:
             disabled = [disable.strip() for disable in disable_list.split(" ")]
 
+          if nonblocking_list == "":
+            nonBlocking = []
+          else:
+            nonBlocking = [item.strip() for item in nonblocking_list.split(" ")]
+
           if "3.10" in versions:
             print("::warning title=Deprecated::Support for Python 3.10 ended in 2026.10.")
           if "msys2" in systems:
@@ -391,7 +402,7 @@ jobs:
           # see https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
           data = {
             # Python and PyPy versions supported by "setup-python" action
-            "python": {
+            "python":      {
               "3.10":      { "icon": "⚫",  "until": "2026.10" },
               "3.11":      { "icon": "🔴",  "until": "2027.10" },
               "3.12":      { "icon": "🟠",  "until": "2028.10" },
@@ -412,7 +423,7 @@ jobs:
               "macos-arm":   { "icon": "🍏", "runs-on": "${{ inputs.macos_arm_image }}",   "shell": "bash", "name": "macOS (aarch64)"  },
             },
             # Runtimes provided by MSYS2
-            "runtime": {
+            "runtime":     {
               "msys":    { "icon": "🪟🟪", "name": "Windows+MSYS2 (x86-64) - MSYS"    },
               "clang32": { "icon": "🪟🟫", "name": "Windows+MSYS2 (x86-64) - Clang32" },
               "clang64": { "icon": "🪟🟧", "name": "Windows+MSYS2 (x86-64) - Clang64" },
@@ -429,6 +440,9 @@ jobs:
           print(f"disabled ({len(disabled)}):")
           for disable in disabled:
             print(f"- {disable}")
+          print(f"non-blocking ({len(nonBlocking)}):")
+          for item in nonBlocking:
+            print(f"- {item}")
 
           def match(combination: str, pattern: str) -> bool:
               system, version = combination.split(":")
@@ -475,26 +489,28 @@ jobs:
 
           jobs = [
             {
-              "sysicon": data["sys"][system]["icon"],
-              "system":  system,
-              "runs-on": data["sys"][system]["runs-on"],
-              "runtime": "native",
-              "shell":   data["sys"][system]["shell"],
-              "pyicon":  data["python"][version]["icon"],
-              "python":  currentAlphaRelease if version == currentAlphaVersion else version,
-              "envname": data["sys"][system]["name"],
+              "sysicon":     data["sys"][system]["icon"],
+              "system":      system,
+              "runs-on":     data["sys"][system]["runs-on"],
+              "runtime":     "native",
+              "shell":       data["sys"][system]["shell"],
+              "pyicon":      data["python"][version]["icon"],
+              "python":      currentAlphaRelease if version == currentAlphaVersion else version,
+              "envname":     data["sys"][system]["name"],
+              "nonblocking": any(match(f"{system}:{version}", pattern) for pattern in nonBlocking),
             }
             for system, version in combinations if system in data["sys"]
           ] + [
             {
-              "sysicon": data["runtime"][runtime]["icon"],
-              "system":  "msys2",
-              "runs-on": "${{ inputs.windows_image }}",
-              "runtime": runtime.upper(),
-              "shell":   "msys2 {0}",
-              "pyicon":  data["python"][currentMSYS2Version]["icon"],
-              "python":  version,
-              "envname": data["runtime"][runtime]["name"],
+              "sysicon":     data["runtime"][runtime]["icon"],
+              "system":      "msys2",
+              "runs-on":     "${{ inputs.windows_image }}",
+              "runtime":     runtime.upper(),
+              "shell":       "msys2 {0}",
+              "pyicon":      data["python"][currentMSYS2Version]["icon"],
+              "python":      version,
+              "envname":     data["runtime"][runtime]["name"],
+              "nonblocking": any(match(f"{runtime}:{version}", pattern) for pattern in nonBlocking),
             }
             for runtime, version in combinations if runtime not in data["sys"]
           ]

@@ -143,6 +143,7 @@ jobs:
   ApplicationTesting:
     name: ${{ matrix.sysicon }} ${{ matrix.pyicon }} Application Tests - Python ${{ matrix.python }}
     runs-on: ${{ matrix.runs-on }}
+    continue-on-error: ${{ matrix.nonblocking == true }}
 
     strategy:
       fail-fast: false

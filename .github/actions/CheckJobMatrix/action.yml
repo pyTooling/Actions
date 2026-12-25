@@ -26,6 +26,11 @@ inputs:
     description:
     type: string
     required: true
+  expected-nonblocking-jobs:
+    description: 'JSON list of system:python items marked as non-blocking. Not checked, if empty.'
+    type: string
+    required: false
+    default: ''
   generated-default-version:
     description:
     type: string
@@ -53,6 +58,7 @@ runs:
         expectedSystems =  json_loads("""${{ inputs.expected-systems }}""".replace("'", '"'))
         excludedJobs =     json_loads("""${{ inputs.expected-exclude-jobs }}""".replace("'", '"'))
         includeJobs =      json_loads("""${{ inputs.expected-include-jobs }}""".replace("'", '"'))
+        nonBlockingInput =            """${{ inputs.expected-nonblocking-jobs }}""".strip()
         expectedJobs = sorted([f"{system}:{python}" for system in expectedSystems for python in expectedPythons if f"{system}:{python}" not in excludedJobs] + includeJobs)
 
         errors = 0
@@ -84,6 +90,15 @@ runs:
               errors += 1
             else:
               print(f"  ☑ Job as expected: {actual}.")
+
+        if nonBlockingInput != "":
+          expectedNonBlocking = sorted(json_loads(nonBlockingInput.replace("'", '"')))
+          actualNonBlocking = sorted([f"{job['system'] if job['system'] != 'msys2' else job['runtime'].lower()}:{job['python']}" for job in actualPythonJobs if job.get("nonblocking", False)])
+          if actualNonBlocking != expectedNonBlocking:
+            print(f"❌ Jobs marked 'nonblocking' don't match: {actualNonBlocking} != {expectedNonBlocking}.")
+            errors += 1
+          else:
+            print(f"✅ Jobs marked 'nonblocking' as expected: {actualNonBlocking}.")
 
         if errors == 0:
           print("✅ All checks PASSED.")

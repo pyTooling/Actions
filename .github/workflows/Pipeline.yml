@@ -134,6 +134,42 @@ jobs:
             "_Checking_Components.yml"
           )
 
+          # A cancelled job fails its run, even if the run itself wasn't cancelled - e.g. a macOS job, for which no
+          # runner was acquired. Jobs on macOS runners don't block a release, like 'nonblocking_list' of the job templates.
+          # Returns 0, if every job of the run, which didn't succeed, ran on macOS. 'jobReport' lists these jobs.
+          checkFailedJobs() {  # <run id>
+            local jobs macOS conclusion jobName macOSCount=0 otherCount=0
+
+            jobReport=""
+            jobs="$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$1/jobs?per_page=100" \
+              --jq '.jobs[]
+                    | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")
+                    | "\(.labels | any(startswith("macos")))|\(.conclusion)|\(.name)"' 2>&1)"
+            if [[ $? -ne 0 ]]; then
+              printf -v jobReport -- '%s\n' "$(sed 's/^/    ↪ /g' <<< "${jobs}")"
+              printf -v jobReport -- "%s::error title=Release::Couldn't query the jobs of run '%s'.\n" \
+                     "${jobReport}" "$1"
+              return 1
+            fi
+
+            while IFS='|' read -r macOS conclusion jobName; do
+              [[ -z "${macOS}" ]] && continue
+              if [[ "${macOS}" == "true" ]]; then
+                macOSCount=$((macOSCount + 1))
+                printf -v jobReport -- "%s    ↪ ${ANSI_LIGHT_YELLOW}%-9s${ANSI_NOCOLOR} %s (macOS, not blocking)\n" \
+                       "${jobReport}" "${conclusion}" "${jobName}"
+                printf -v jobReport -- "%s::warning title=Release::macOS job '%s' concluded '%s' (not blocking).\n" \
+                       "${jobReport}" "${jobName}" "${conclusion}"
+              else
+                otherCount=$((otherCount + 1))
+                printf -v jobReport -- "%s    ↪ ${ANSI_LIGHT_RED}%-9s${ANSI_NOCOLOR} %s\n" \
+                       "${jobReport}" "${conclusion}" "${jobName}"
+              fi
+            done <<< "${jobs}"
+
+            [[ ${macOSCount} -gt 0 && ${otherCount} -eq 0 ]]
+          }
+
           # Resolved workflows are removed from the wait: one request per interval reports every run of this commit,
           # and a workflow that has concluded is neither queried nor printed again.
           declare -A conclusions=()
@@ -145,7 +181,7 @@ jobs:
 
           while true; do
             answer="$(gh api "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=100" \
-              --jq '.workflow_runs[] | "\(.path)|\(.status)|\(.conclusion)"' 2>&1)"
+              --jq '.workflow_runs[] | "\(.path)|\(.status)|\(.conclusion)|\(.id)"' 2>&1)"
             if [[ $? -ne 0 ]]; then
               printf -- "${ANSI_LIGHT_RED}[FAILED]${ANSI_NOCOLOR}\n"
               printf -- '%s\n' "$(sed 's/^/  ↪ /g' <<< "${answer}")"
@@ -155,14 +191,15 @@ jobs:
 
             # The API lists the runs of a commit newest first, so the first line for a workflow is its current run and
             # every later line is a superseded re-run.
-            unset -v status result
-            declare -A status=() result=()
-            while IFS='|' read -r path runStatus runConclusion; do
+            unset -v status result runID
+            declare -A status=() result=() runID=()
+            while IFS='|' read -r path runStatus runConclusion id; do
               [[ -z "${path}" ]] && continue
               name="${path##*/}"
               [[ -n "${status[${name}]:-}" ]] && continue
               status["${name}"]="${runStatus}"
               result["${name}"]="${runConclusion}"
+              runID["${name}"]="${id}"
             done <<< "${answer}"
 
             pendingCount=0
@@ -174,10 +211,15 @@ jobs:
               printf -v line "  %-45s " "${workflow}"
               if [[ "${status[${workflow}]:-}" == "completed" ]]; then
                 conclusions["${workflow}"]="${result[${workflow}]}"
+                jobReport=""
                 if [[ "${result[${workflow}]}" == "success" ]]; then
                   printf -- "%s${ANSI_LIGHT_GREEN}[OK]${ANSI_NOCOLOR}\n" "${line}"
+                elif [[ "${result[${workflow}]}" == "failure" ]] && checkFailedJobs "${runID[${workflow}]}"; then
+                  printf -- "%s${ANSI_LIGHT_YELLOW}[OK]${ANSI_NOCOLOR} (only macOS jobs didn't succeed)\n" "${line}"
+                  printf -- '%s' "${jobReport}"
                 else
                   printf -- "%s${ANSI_LIGHT_RED}[%s]${ANSI_NOCOLOR}\n" "${line}" "${result[${workflow}]}"
+                  printf -- '%s' "${jobReport}"
                   printf -- "::error title=Release::'%s' concluded '%s' for commit '%s'.\n" \
                          "${workflow}" "${result[${workflow}]}" "${{ github.sha }}"
                   printf -- "  ↪ A re-run reuses the first attempt's artifacts: start '%s' anew\n" "${workflow}"

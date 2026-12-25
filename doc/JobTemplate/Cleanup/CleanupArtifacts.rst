@@ -116,7 +116,10 @@ the pipeline is not a tagged release.
          - Params
          - UnitTesting
          - Documentation
-       if: ${{ !cancelled() }}
+       if: >-
+         !cancelled()
+          && !contains(needs.*.result, 'failure')
+          && !contains(needs.*.result, 'cancelled')
        with:
          json: ${{ needs.Params.outputs.artifact_names }}
          artifact-json-ids: >-
@@ -135,6 +138,14 @@ the pipeline is not a tagged release.
    The job should be given an ``if:`` expression containing a status check function, such as ``!cancelled()``. If no
    such function is present, the cleanup is skipped as soon as a single upstream job was skipped, and the artifacts
    are kept until their retention period expires.
+
+.. hint::
+
+   List every job producing or consuming the deleted artifacts in ``needs`` and skip the cleanup, if one of them failed
+   or was cancelled (``needs.*.result``), as in the example above. *Re-run failed jobs* re-runs only the failed and
+   cancelled jobs and the jobs depending on them; they download the artifacts of the first attempt, so these artifacts
+   must still exist. A job, for which no runner was acquired, is *cancelled*, while ``cancelled()`` is ``false``:
+   ``!cancelled()`` alone doesn't keep the artifacts.
 
 
 .. seealso::
