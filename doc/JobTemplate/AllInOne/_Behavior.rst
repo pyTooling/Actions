@@ -26,7 +26,8 @@
 12. Merge unit test results and code coverage results and publish them to GitHub
     (:ref:`JOBTMPL/CompletePipeline/Input/dorny`), Codecov (:ref:`JOBTMPL/CompletePipeline/Input/codecov`) and Codacy
     (:ref:`JOBTMPL/CompletePipeline/Input/codacy`).
-13. Delete the per-matrix-job artifacts that have been merged (:ref:`JOBTMPL/CompletePipeline/Input/cleanup`).
+13. Delete the per-matrix-job artifacts that have been merged (:ref:`JOBTMPL/CompletePipeline/Input/cleanup`), if
+    no test or merging job failed or was cancelled.
 14. Generate HTML and LaTeX documentations using Sphinx
     (:ref:`JOBTMPL/CompletePipeline/Input/documentation_steps`: ``html``, ``latex``).
 15. Translate LaTeX documentation to PDF using MikTeX
@@ -39,7 +40,8 @@
     ``'true'``.
 18. Create a GitHub release page with text derived from the pull-request description and upload release assets.
 19. Publish wheel to PyPI.
-20. Delete the remaining artifacts (:ref:`JOBTMPL/CompletePipeline/Input/cleanup`).
+20. Delete the remaining artifacts (:ref:`JOBTMPL/CompletePipeline/Input/cleanup`), if no job producing or consuming
+    them failed or was cancelled.
 
 Steps 17 to 19 form the release path: step 17 runs on the release branch and creates the tag, steps 18 and 19 run in
 the tag pipeline that this tag triggers.

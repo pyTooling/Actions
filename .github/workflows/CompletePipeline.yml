@@ -452,12 +452,17 @@ jobs:
     uses: pyTooling/Actions/.github/workflows/CleanupArtifacts.yml@dev
     needs:
       - UnitTestingParams
+      - UnitTesting
+      - AppTesting
       - PublishCoverageResults
       - PublishTestResults
-    # not 'success() || failure()', because that's false if a dependency was skipped
+    # Artifacts are kept for 'Re-run failed jobs', if a job in 'needs' failed or was cancelled (e.g. no runner).
+    # Skipped jobs don't keep them.
     if: >-
       !cancelled()
        && inputs.cleanup == 'true'
+       && !contains(needs.*.result, 'failure')
+       && !contains(needs.*.result, 'cancelled')
     with:
       json: ${{ needs.UnitTestingParams.outputs.artifact_names }}
       artifact-json-ids: >-
@@ -593,11 +598,15 @@ jobs:
       - PublishToGitHubPages
 #      - PublishOnPyPI
       - Install
+      - AppTesting
       - IntermediateCleanUp
-    # !cancelled(), because PDFDocumentation is skipped without 'latex' and 'pdf' in documentation_steps
+    # Artifacts are kept for 'Re-run failed jobs', if a job in 'needs' failed or was cancelled (e.g. no runner).
+    # Skipped jobs (e.g. 'PDFDocumentation' without 'latex' and 'pdf' in 'documentation_steps') don't keep them.
     if: >-
       !cancelled()
        && inputs.cleanup == 'true'
+       && !contains(needs.*.result, 'failure')
+       && !contains(needs.*.result, 'cancelled')
     with:
       json: ${{ needs.UnitTestingParams.outputs.artifact_names }}
       artifact-json-ids: >-
