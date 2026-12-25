@@ -763,16 +763,16 @@ python_jobs
 :Description:     Returns a JSON array of job descriptions, wherein each job description is a dictionary providing the
                   following key-value pairs:
 
-                  :sysicon: icon to display
-                  :system:  name of the system
-                  :runs-on: virtual machine image and base operating system
-                  :runtime: name of the runtime environment if not running natively on the VM image
-                  :shell:   name of the shell
-                  :pyicon:  icon for CPython or pypy
-                  :python:  Python version
-                  :envname: full name of the selected environment
+                  :sysicon:      icon to display
+                  :system:       name of the system
+                  :runs-on:      virtual machine image and base operating system
+                  :runtime:      name of the runtime environment if not running natively on the VM image
+                  :shell:        name of the shell
+                  :pyicon:       icon for CPython or pypy
+                  :python:       Python version
+                  :envname:      full name of the selected environment
                   :non-blocking: ``true``, if the job may fail without failing the pipeline
-                             (:ref:`JOBTMPL/Parameters/Input/nonblocking_list`)
+                                 (:ref:`JOBTMPL/Parameters/Input/nonblocking_list`)
 :Example:
                   .. code-block:: yaml
 

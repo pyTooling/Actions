@@ -113,11 +113,11 @@ jobs:
     with:
       jobs: >-
         [
-          { "sysicon": "🐧", "system": "ubuntu", "runs-on": "ubuntu-26.04", "runtime": "native", "shell": "bash",
-            "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)", "non-blocking": true
-          }
+          { "sysicon": "🐧", "system": "ubuntu", "runs-on": "ubuntu-26.04", "runtime": "native", "shell": "bash", "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)", "non-blocking": true }
         ]
-      ubuntu_before_script: 'printf -- "%s\n" "This job fails on purpose."; exit 1'
+      ubuntu_before_script: |
+        printf -- "%s\n" "This job fails on purpose."
+        exit 1
 
   NonBlockingResult:
     name: 🔍 Check 'non-blocking' of UnitTesting
