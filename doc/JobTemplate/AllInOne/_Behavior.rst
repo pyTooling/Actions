@@ -34,7 +34,8 @@
     (:ref:`JOBTMPL/CompletePipeline/Input/documentation_steps`: ``html``, ``latex``).
 15. Translate LaTeX documentation to PDF using MikTeX
     (:ref:`JOBTMPL/CompletePipeline/Input/documentation_steps`: ``pdf``,
-    :ref:`JOBTMPL/CompletePipeline/Input/miktex_image`, :ref:`JOBTMPL/CompletePipeline/Input/miktex_update`).
+    :ref:`JOBTMPL/CompletePipeline/Input/latex_document`, :ref:`JOBTMPL/CompletePipeline/Input/miktex_image`,
+    :ref:`JOBTMPL/CompletePipeline/Input/miktex_update`).
 16. Publish documentation to GitHub Pages (:ref:`JOBTMPL/CompletePipeline/Input/documentation_steps`: ``pages``).
 17. Tag a release commit, which triggers a second pipeline run for the new tag
     (:ref:`JOBTMPL/CompletePipeline/Input/auto_tag`). The tag is refused, if the tag or a release page already exists,

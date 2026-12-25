@@ -158,6 +158,11 @@ on:
         required: false
         default: 'html pages'   # none, html, latex, pdf, pages, asset, all
         type: string
+      latex_document:
+        description: 'LaTeX root document without *.tex extension. Default: the package''s full name.'
+        required: false
+        default: ''
+        type: string
       miktex_image:
         description: 'Name of MiKTeX docker image.'
         required: false
@@ -495,7 +500,7 @@ jobs:
        && contains(inputs.documentation_steps, 'latex')
        && contains(inputs.documentation_steps, 'pdf')
     with:
-      document:       ${{ needs.UnitTestingParams.outputs.package_fullname }}
+      document:       ${{ inputs.latex_document || needs.UnitTestingParams.outputs.package_fullname }}
       latex_artifact: ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).documentation_latex }}
       pdf_artifact:   ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).documentation_pdf }}
       can-fail:       'true'

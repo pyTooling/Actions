@@ -581,6 +581,8 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/documentation_steps`          | no       | string | ``'html pages'``                                                           |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
+| :ref:`JOBTMPL/CompletePipeline/Input/latex_document`               | no       | string | ``''``                                                                     |
++--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/miktex_image`                 | no       | string | ``'pytooling/miktex:sphinx'``                                              |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/miktex_update`                | no       | string | ``'false'``                                                                |
@@ -1154,6 +1156,24 @@ documentation_steps
 
                      ``pages`` additionally requires the pipeline's ref to match
                      :ref:`JOBTMPL/CompletePipeline/Input/publish_pages_on`.
+
+
+.. _JOBTMPL/CompletePipeline/Input/latex_document:
+
+latex_document
+==============
+
+:Type:            string
+:Required:        no
+:Default Value:   ``''``
+:Possible Values: Any valid document name.
+:Description:     Name of the LaTeX root document without ``*.tex`` extension, as written by ``latex_documents`` in
+                  :file:`doc/conf.py`. |br|
+                  Forwarded to :ref:`JOBTMPL/LaTeXDocumentation/Input/document`. |br|
+                  In case this parameter is an empty string, the package's full name is used: the value of
+                  :ref:`JOBTMPL/CompletePipeline/Input/package_name` for a simple Python package, **or**
+                  ``<package_namespace>.<package_name>`` for a Python namespace package (see
+                  :ref:`JOBTMPL/CompletePipeline/Input/package_namespace`).
 
 
 .. _JOBTMPL/CompletePipeline/Input/miktex_image:
