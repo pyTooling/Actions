@@ -92,9 +92,12 @@ Which function to choose:
 * ``!failure() && !cancelled()`` - the job's own condition decides, a skipped dependency is tolerated, but a failed
   dependency suppresses the job. This is the default for optional jobs (:ref:`JOBTMPL/PublishToGitHubPages`,
   :ref:`JOBTMPL/LaTeXDocumentation`) as well as for release jobs, which must not run if any check failed.
-* ``!cancelled()`` - the job runs regardless of the outcome of its dependencies. Use it for jobs collecting or
-  cleaning up results (:ref:`JOBTMPL/PublishTestResults`, :ref:`JOBTMPL/CleanupArtifacts`), because artifacts of a
-  failed run still need to be published or deleted.
+* ``!cancelled()`` - the job runs regardless of the outcome of its dependencies. Use it for jobs collecting results
+  (:ref:`JOBTMPL/PublishTestResults`), because the results of a failed run still need to be published.
+* ``!cancelled()`` plus ``!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')`` - the job
+  tolerates skipped dependencies, but not failed or cancelled ones. Use it for jobs deleting artifacts
+  (:ref:`JOBTMPL/CleanupArtifacts`), with every job producing or consuming these artifacts in ``needs``: *Re-run
+  failed jobs* re-runs the failed jobs, and they need the artifacts of the first attempt.
 * ``always()`` - avoid it. It also runs the job when the workflow was cancelled, which delays the cancellation.
 
 .. hint::

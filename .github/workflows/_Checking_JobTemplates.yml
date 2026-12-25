@@ -364,8 +364,15 @@ jobs:
       - PublishCoverageResults
       - PublishToGitHubPages
       - Install
+      - AppTesting
+      - PublishOnPyPI
       - IntermediateCleanUp
-    if: ${{ !cancelled() }}  # match 'CompletePipeline.yml': still clean up when an unrelated job failed
+    # Like 'CompletePipeline.yml': artifacts are kept for 'Re-run failed jobs', if a job in 'needs' failed or was
+    # cancelled (e.g. no runner). Skipped jobs don't keep them.
+    if: >-
+      !cancelled()
+       && !contains(needs.*.result, 'failure')
+       && !contains(needs.*.result, 'cancelled')
     with:
       json: ${{ needs.UnitTestingParams.outputs.artifact_names }}
       artifact-json-ids: >-

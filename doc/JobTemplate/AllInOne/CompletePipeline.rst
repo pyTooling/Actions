@@ -1309,8 +1309,24 @@ cleanup
 :Default Value:   ``'true'``
 :Possible Values: ``'true'`` / ``'false'``
 :Description:     Remove intermediate artifacts once they were merged or consumed. |br|
-                  ``'true'`` - delete them. |br|
+                  ``'true'`` - delete them, if the jobs producing and consuming them succeeded. |br|
                   ``'false'`` - keep them, which helps debugging artifact handovers between jobs.
+
+                  The input controls every deletion of the pipeline:
+
+                  * ``IntermediateCleanUp`` deletes the per-matrix-job unit test reports and SQLite coverage
+                    databases, after :ref:`JOBTMPL/PublishTestResults` and :ref:`JOBTMPL/PublishCoverageResults`
+                    merged them.
+                  * ``ArtifactCleanUp`` deletes the remaining reports, the documentation and - except on a release
+                    tag - the package at the end of the pipeline.
+                  * :ref:`JOBTMPL/PublishToGitHubPages` deletes the GitHub Pages artifact after deployment
+                    (:ref:`JOBTMPL/PublishToGitHubPages/Input/cleanup`).
+                  * :ref:`JOBTMPL/PublishOnPyPI` deletes the package artifact after the upload
+                    (:ref:`JOBTMPL/PublishOnPyPI/Input/cleanup`).
+
+                  ``IntermediateCleanUp`` and ``ArtifactCleanUp`` are skipped, if a job they depend on failed or was
+                  cancelled - e.g. a macOS job, for which no runner was acquired. The artifacts are kept, so *Re-run
+                  failed jobs* finds them. Per-matrix-job artifacts are uploaded with a retention period of one day.
 
 
 .. _JOBTMPL/CompletePipeline/Secrets:
