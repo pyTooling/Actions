@@ -107,3 +107,31 @@ jobs:
             errors=$((errors + 1))
           fi
           [[ ${errors} -eq 0 ]] || exit 1
+
+  NonBlocking:
+    uses: ./.github/workflows/UnitTesting.yml
+    with:
+      jobs: >-
+        [
+          { "sysicon": "🐧", "system": "ubuntu", "runs-on": "ubuntu-26.04", "runtime": "native", "shell": "bash", "pyicon": "🟢", "python": "3.15", "envname": "Linux (x86-64)", "nonblocking": true }
+        ]
+      ubuntu_before_script: |
+        printf -- "%s\n" "This job fails on purpose."
+        exit 1
+
+  NonBlockingResult:
+    name: 🔍 Check 'nonblocking' of UnitTesting
+    runs-on: ubuntu-26.04
+    needs:
+      - NonBlocking
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check that a failed job marked 'nonblocking' doesn't fail the job template
+        env:
+          RESULT: ${{ needs.NonBlocking.result }}
+        run: |
+          printf -- 'result: %s\n' "${RESULT}"
+          if [[ "${RESULT}" != "success" ]]; then
+            printf -- "::error title=NonBlockingResult::Expected 'success', got '%s'.\n" "${RESULT}"
+            exit 1
+          fi

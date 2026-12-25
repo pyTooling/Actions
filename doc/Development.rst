@@ -159,6 +159,32 @@ line, so a condition can be read - and reviewed - without horizontal scrolling:
      }}
 
 
+.. _DEV/ConditionalJobs/CancelledJobs:
+
+Cancelled Jobs and Jobs, which may Fail
+=======================================
+
+A job, for which GitHub acquired no runner (*The job was not acquired by Runner of type hosted even after multiple
+attempts*), concludes ``cancelled``, while the pipeline itself is not cancelled. For the jobs depending on it -
+directly or transitively - ``success()``, ``failure()`` and ``cancelled()`` are all ``false``, and
+``needs.<job>.result`` of a job template running it in its matrix is ``cancelled``:
+
+* ``!failure() && !cancelled()`` and ``!cancelled()`` run the job,
+* ``success() || failure()`` and the implicit ``success()`` skip it, and
+* the pipeline concludes ``failure``.
+
+``continue-on-error: true`` on a job lets the pipeline pass if that job fails, and its result for the jobs depending
+on it is ``success``. It has no effect on a job, which never started. The REST API lists such a failed job with the
+conclusion ``failure`` nevertheless.
+
+The matrix jobs of :ref:`JOBTMPL/UnitTesting`, :ref:`JOBTMPL/ApplicationTesting` and :ref:`JOBTMPL/InstallPackage`
+set ``continue-on-error`` from the key ``nonblocking`` of their matrix entry, which :ref:`JOBTMPL/Parameters` sets from
+:ref:`JOBTMPL/Parameters/Input/nonblocking_list` (default: every macOS job). A failed macOS job is shown as failed, but
+doesn't skip the release jobs guarded by ``!failure() && !cancelled()``. Its failed tests are part of the merged test
+report, so :ref:`JOBTMPL/CompletePipeline` lets :ref:`JOBTMPL/PublishTestResults` fail on failed tests only, if a
+test job template itself failed.
+
+
 .. _DEV/ConditionalJobs/Verification:
 
 Verification
@@ -190,7 +216,9 @@ run is short enough to read.
    ``References`` checks that every reference to a job template or action of this repository in
    :file:`.github/workflows/*.yml` points to ``@main``, and ``Verifications`` waits for the runs of the six
    :file:`_Checking_*.yml` workflows for that commit - they were started by the same push - and fails if one of them
-   didn't succeed.
+   didn't succeed. A run concluding ``failure`` is checked job by job: if every job of it, which didn't succeed, ran
+   on a macOS runner (cancelled because no runner was acquired, or failed), the workflow counts as succeeded and each
+   of these jobs is reported as a warning.
 2. ``TriggerTaggedRelease`` (:ref:`JOBTMPL/TagReleaseCommit`) tags a release commit, using the version from the
    pull-request's title.
 3. A tag created with the pipeline's token raises no ``push`` event, so the job template starts this workflow again

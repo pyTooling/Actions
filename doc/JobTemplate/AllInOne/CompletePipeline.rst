@@ -569,6 +569,8 @@ Parameter Summary
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/unittest_disable_list`        | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
+| :ref:`JOBTMPL/CompletePipeline/Input/unittest_nonblocking_list`    | no       | string | ``'macos:* macos-arm:*'``                                                  |
++--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/unittest_parallel`            | no       | string | ``'auto'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_python_version`       | no       | string | ``'3.15'``                                                                 |
@@ -604,6 +606,8 @@ Parameter Summary
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_exclude_list`         | no       | string | ``'windows-arm:3.10'``                                                     |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_disable_list`         | no       | string | ``'windows-arm:pypy-3.11 windows-arm:pypy-3.12'``                          |
++--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
+| :ref:`JOBTMPL/CompletePipeline/Input/apptest_nonblocking_list`     | no       | string | ``'macos:* macos-arm:*'``                                                  |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
 | :ref:`JOBTMPL/CompletePipeline/Input/apptest_parallel`             | no       | string | ``'auto'``                                                                 |
 +--------------------------------------------------------------------+----------+--------+----------------------------------------------------------------------------+
@@ -863,6 +867,25 @@ unittest_disable_list
                   For more details see :ref:`JOBTMPL/Parameters/Input/disable_list`.
 
 
+.. _JOBTMPL/CompletePipeline/Input/unittest_nonblocking_list:
+
+unittest_nonblocking_list
+=========================
+
+:Type:            string
+:Required:        no
+:Default Value:   ``'macos:* macos-arm:*'``
+:Possible Values: A space separated list of ``<system>:<python_version>`` tuples. ``*`` matches any system or any
+                  Python version.
+:Description:     List of space-separated ``<system>:<python_version>`` tuples, whose unittest jobs may fail without
+                  blocking the release jobs. |br|
+                  Such a job is still executed and shown as failed, but neither its failure nor its failed tests
+                  skip the documentation, GitHub Pages, tagging, release page and PyPI jobs. An empty string makes
+                  every unittest job blocking again.
+
+                  For more details see :ref:`JOBTMPL/Parameters/Input/nonblocking_list`.
+
+
 .. _JOBTMPL/CompletePipeline/Input/unittest_parallel:
 
 unittest_parallel
@@ -970,6 +993,25 @@ apptest_disable_list
                   Each disabled item creates a warning in the workflow log.
 
                   For more details see :ref:`JOBTMPL/Parameters/Input/disable_list`.
+
+
+.. _JOBTMPL/CompletePipeline/Input/apptest_nonblocking_list:
+
+apptest_nonblocking_list
+========================
+
+:Type:            string
+:Required:        no
+:Default Value:   ``'macos:* macos-arm:*'``
+:Possible Values: A space separated list of ``<system>:<python_version>`` tuples. ``*`` matches any system or any
+                  Python version.
+:Description:     List of space-separated ``<system>:<python_version>`` tuples, whose application test jobs may fail without
+                  blocking the release jobs. |br|
+                  Such a job is still executed and shown as failed, but neither its failure nor its failed tests
+                  skip the documentation, GitHub Pages, tagging, release page and PyPI jobs. An empty string makes
+                  every application test job blocking again.
+
+                  For more details see :ref:`JOBTMPL/Parameters/Input/nonblocking_list`.
 
 
 .. _JOBTMPL/CompletePipeline/Input/apptest_parallel:

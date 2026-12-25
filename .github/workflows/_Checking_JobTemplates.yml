@@ -240,6 +240,7 @@ jobs:
       - UnitTestingParams
       - UnitTesting
       - PlatformTesting
+    if: ${{ !cancelled() }}  # not 'success() || failure()', because that's false if a dependency was skipped
     with:
       coverage_report_xml:      ${{ needs.ConfigParams.outputs.coverage_report_xml }}
       coverage_report_json:     ${{ needs.ConfigParams.outputs.coverage_report_json }}
@@ -265,6 +266,10 @@ jobs:
       additional_merge_args:  '-d "--pytest=rewrite-dunder-init;reduce-depth:pytest.tests.unit;reduce-depth:pytest.tests.platform;reduce-depth:pytest.tests.app"'
       testsuite-summary-name: ${{ needs.UnitTestingParams.outputs.package_fullname }}
       merged_junit_artifact:  ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).unittesting_xml }}
+      # failed tests of 'nonblocking' jobs alone don't fail this job
+      fail-on-error: >-
+        ${{ needs.UnitTesting.result == 'failure' || needs.PlatformTesting.result == 'failure'
+         || needs.AppTesting.result == 'failure' }}
       codecov:                true
       dorny:                  true
     secrets: inherit
@@ -284,6 +289,7 @@ jobs:
       - PublishTestResults
       - PublishCoverageResults
 #      - VerifyDocs
+    if: ${{ !cancelled() }}  # not 'success() || failure()', because that's false if a dependency was skipped
     with:
       python_version:         ${{ needs.UnitTestingParams.outputs.python_version }}
       unittest_xml:           ${{ needs.ConfigParams.outputs.unittest_report_xml }}
@@ -310,6 +316,9 @@ jobs:
     needs:
       - UnitTestingParams
       - Documentation
+    if: >-
+      !failure() && !cancelled()
+       && needs.Documentation.result == 'success'
     with:
       document:       'myPackage'
       latex_artifact: ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).documentation_latex }}
@@ -323,6 +332,11 @@ jobs:
       - PDFDocumentation
       - PublishCoverageResults
       - StaticTypeCheck
+    if: >-
+      !failure() && !cancelled()
+       && needs.Documentation.result == 'success'
+       && needs.PublishCoverageResults.result == 'success'
+       && needs.StaticTypeCheck.result == 'success'
     with:
       doc:    ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).documentation_html }}
       typing: ${{ fromJson(needs.UnitTestingParams.outputs.artifact_names).statictyping_html }}
