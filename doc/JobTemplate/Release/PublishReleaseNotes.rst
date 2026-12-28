@@ -36,7 +36,8 @@ This template creates a GitHub Release Page and uploads assets to that page.
       :ref:`JOBTMPL/PublishReleaseNotes/Input/latest`).
    6. Attach files from artifacts as assets (:ref:`JOBTMPL/PublishReleaseNotes/Input/assets`):
 
-      1. Download the artifact.
+      1. Download the artifact. The assets of a missing artifact are skipped with a warning, if the artifact is optional
+         (:ref:`JOBTMPL/PublishReleaseNotes/Input/optional-artifacts`), otherwise the job fails.
       2. Unpack the tarball created by :gh:`pyTooling/upload-artifact`
          (:ref:`JOBTMPL/PublishReleaseNotes/Input/tarball-name`).
       3. Optionally create compressed archives of that content.
@@ -265,6 +266,8 @@ Parameter Summary
 | :ref:`JOBTMPL/PublishReleaseNotes/Input/replacements`         | no       | string  | ``''``                                  |
 +---------------------------------------------------------------+----------+---------+-----------------------------------------+
 | :ref:`JOBTMPL/PublishReleaseNotes/Input/assets`               | no       | string  | ``''``                                  |
++---------------------------------------------------------------+----------+---------+-----------------------------------------+
+| :ref:`JOBTMPL/PublishReleaseNotes/Input/optional-artifacts`   | no       | string  | ``''``                                  |
 +---------------------------------------------------------------+----------+---------+-----------------------------------------+
 | :ref:`JOBTMPL/PublishReleaseNotes/Input/inventory-json`       | no       | string  | ``''``                                  |
 +---------------------------------------------------------------+----------+---------+-----------------------------------------+
@@ -497,6 +500,35 @@ assets
                   Replacement rules from parameter :ref:`JOBTMPL/PublishReleaseNotes/Input/replacements` can be used,
                   too. |br|
                   See :ref:`JOBTMPL/PublishReleaseNotes/Assets` for more details.
+
+
+.. _JOBTMPL/PublishReleaseNotes/Input/optional-artifacts:
+
+optional-artifacts
+==================
+
+:Type:            string
+:Required:        no
+:Default Value:   ``''``
+:Possible Values: A space separated list of artifact name patterns. ``*`` matches any characters.
+:Description:     Artifacts, which might not exist. |br|
+                  The assets of a matching artifact are published, if the artifact exists. Otherwise, each of them is
+                  reported by a warning and neither listed in the release notes (``%%ASSETS%%``) nor in the inventory. |br|
+                  A missing artifact, which matches no pattern, fails the job.
+:Example:
+                  Packages for macOS don't block a nightly release, if GitHub has no macOS runner available:
+
+                  .. code-block:: yaml
+
+                     Nightly:
+                       uses: pyTooling/Actions/.github/workflows/PublishReleaseNotes.yml@r9
+                       with:
+                         mode:               nightly
+                         tag:                nightly
+                         optional-artifacts: "myTool-macos-*"
+                         assets: |
+                           myTool-macos-26:     $myTool-macos26.tar.gz:     myTool for macOS 26
+                           myTool-ubuntu-26.04: $myTool-ubuntu26.04.tar.gz: myTool for Ubuntu 26.04
 
 
 .. _JOBTMPL/PublishReleaseNotes/Input/inventory-json:

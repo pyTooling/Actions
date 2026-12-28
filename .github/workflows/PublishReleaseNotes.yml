@@ -93,6 +93,11 @@ on:
         required: false
         type: string
         default: ''
+      optional-artifacts:
+        description: 'Space separated list of artifact name patterns. Assets of a matching artifact are skipped, if the artifact does not exist.'
+        required: false
+        type: string
+        default: ''
       inventory-json:
         type: string
         required: false
@@ -317,6 +322,20 @@ jobs:
             printf -- '%s\n' "${line}"
           }
 
+          # Returns 0, if the artifact matches a pattern of 'optional-artifacts'.
+          IsOptional() {  # <artifact name>
+            local pattern
+            local -a patterns
+
+            read -ra patterns <<<'${{ inputs.optional-artifacts }}'
+            for pattern in "${patterns[@]}"; do
+              # The pattern isn't quoted, so '*' matches any characters.
+              [[ "$1" == ${pattern} ]] && return 0
+            done
+
+            return 1
+          }
+
           # Create JSON inventory
           if [[ "${{ inputs.inventory-json }}" != "" ]]; then
             STRUCT_VERSION="1.1"
@@ -381,6 +400,8 @@ jobs:
           printf -- '|------------|-----------|--------|\n' >> __ASSETS__.md
 
           ERRORS=0
+          # Assets not published, because their optional artifact doesn't exist
+          missingAssets=()
           # A dictionary of 0/1 to avoid duplicate downloads
           declare -A downloadedArtifacts
           # A dictionary to check for duplicate asset files in release
@@ -430,6 +451,27 @@ jobs:
             if [[ -n "${downloadedArtifacts[${artifact}]}" ]]; then
               printf -- "  downloading artifact '%s' ... ${ANSI_LIGHT_YELLOW}[SKIPPED]${ANSI_NOCOLOR}\n" "${artifact}"
             else
+              # An optional artifact doesn't exist, e.g. if no runner was acquired for the job producing it.
+              if IsOptional "${artifact}"; then
+                printf -- "  checking for optional artifact '%s' ... " "${artifact}"
+                artifactCount="$(gh api "repos/${{ github.repository }}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=${artifact}" --jq '.total_count' 2>&1)"
+                if [[ $? -ne 0 ]]; then
+                  printf -- "${ANSI_LIGHT_RED}[ERROR]${ANSI_NOCOLOR}\n"
+                  printf -- "    ${ANSI_LIGHT_RED}Couldn't query artifact '%s': %s${ANSI_NOCOLOR}\n" "${artifact}" "${artifactCount}"
+                  printf -- '::error title=%s::%s\n' "GitHub Artifact API" "Couldn't query artifact '${artifact}'."
+                  ERRORS=$((ERRORS + 1))
+                  continue
+                elif [[ "${artifactCount}" == "0" ]]; then
+                  printf -- "${ANSI_LIGHT_YELLOW}[MISSING]${ANSI_NOCOLOR}\n"
+                  printf -- "    ${ANSI_LIGHT_YELLOW}Asset '%s' isn't published.${ANSI_NOCOLOR}\n" "${asset}"
+                  printf -- '::warning title=%s::%s\n' "ArtifactNotFound" "Asset '${asset}' isn't published, because optional artifact '${artifact}' doesn't exist."
+                  missingAssets+=("${asset}")
+                  continue
+                else
+                  printf -- "${ANSI_LIGHT_GREEN}[FOUND]${ANSI_NOCOLOR}\n"
+                fi
+              fi
+
               printf -- "  downloading '${artifact}' ...\n"
               printf -- "    gh run download ${GITHUB_RUN_ID} --dir \"%s\" --name \"%s\" " "${artifact}" "${artifact}"
               gh run download ${GITHUB_RUN_ID} --dir "${artifact}" --name "${artifact}"
@@ -657,6 +699,11 @@ jobs:
           printf -- "::group::${ANSI_LIGHT_BLUE}%s${ANSI_NOCOLOR}\n" "Inspecting downloaded artifacts ..."
           tree -pash -L 3 .
           printf -- '::endgroup::\n'
+
+          if [[ ${#missingAssets[@]} -ne 0 ]]; then
+            printf -- "${ANSI_LIGHT_YELLOW}%s assets aren't published, because their optional artifact doesn't exist:${ANSI_NOCOLOR}\n" "${#missingAssets[@]}"
+            printf -- "  ${ANSI_LIGHT_YELLOW}%s${ANSI_NOCOLOR}\n" "${missingAssets[@]}"
+          fi
 
           if [[ ${ERRORS} -ne 0 ]]; then
             printf -- "${ANSI_LIGHT_RED}%s errors detected in previous steps.${ANSI_NOCOLOR}\n" "${ERRORS}"
