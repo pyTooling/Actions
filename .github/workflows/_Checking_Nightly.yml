@@ -115,10 +115,8 @@ jobs:
       inventory-json: "inventory.json"
       inventory-version: 4.2.5
       inventory-categories: "kind1,kind2"
-      optional-artifacts: "miss* unused"
       assets: |
         # artifact: file:          labels:    asset title
-        missing:  missing.txt:     doc,html:  Missing document of an optional artifact
         document: document1.txt:   doc,html:  Documentation
         document: build.log:       build,log: Logfile - %tool% - %tool%
         other:    document2.txt:   build,SBOM:SBOM - %version%

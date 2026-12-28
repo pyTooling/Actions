@@ -31,14 +31,12 @@ This template creates a GitHub Release Page and uploads assets to that page.
    3. Determine whether this is a full release or a nightly release (rolling release)
       (:ref:`JOBTMPL/PublishReleaseNotes/Input/mode`, :ref:`JOBTMPL/PublishReleaseNotes/Input/tag`).
    4. Check if the artifacts of all assets exist (:ref:`JOBTMPL/PublishReleaseNotes/Input/assets`). If an artifact is
-      missing, the job fails before a release page is created, changed or deleted, unless the artifact is optional
-      (:ref:`JOBTMPL/PublishReleaseNotes/Input/optional-artifacts`).
+      missing, the job fails before a release page is created, changed or deleted.
    5. For a nightly release, delete the previous release page.
    6. Create the release page as a draft - a new page for a release, a recreated page for a nightly
       (:ref:`JOBTMPL/PublishReleaseNotes/Input/title`, :ref:`JOBTMPL/PublishReleaseNotes/Input/prerelease`,
       :ref:`JOBTMPL/PublishReleaseNotes/Input/latest`).
-   7. Attach files from artifacts as assets (:ref:`JOBTMPL/PublishReleaseNotes/Input/assets`), except of missing,
-      optional artifacts:
+   7. Attach files from artifacts as assets (:ref:`JOBTMPL/PublishReleaseNotes/Input/assets`):
 
       1. Download the artifact.
       2. Unpack the tarball created by :gh:`pyTooling/upload-artifact`
@@ -269,8 +267,6 @@ Parameter Summary
 | :ref:`JOBTMPL/PublishReleaseNotes/Input/replacements`         | no       | string  | ``''``                                  |
 +---------------------------------------------------------------+----------+---------+-----------------------------------------+
 | :ref:`JOBTMPL/PublishReleaseNotes/Input/assets`               | no       | string  | ``''``                                  |
-+---------------------------------------------------------------+----------+---------+-----------------------------------------+
-| :ref:`JOBTMPL/PublishReleaseNotes/Input/optional-artifacts`   | no       | string  | ``''``                                  |
 +---------------------------------------------------------------+----------+---------+-----------------------------------------+
 | :ref:`JOBTMPL/PublishReleaseNotes/Input/inventory-json`       | no       | string  | ``''``                                  |
 +---------------------------------------------------------------+----------+---------+-----------------------------------------+
@@ -503,36 +499,6 @@ assets
                   Replacement rules from parameter :ref:`JOBTMPL/PublishReleaseNotes/Input/replacements` can be used,
                   too. |br|
                   See :ref:`JOBTMPL/PublishReleaseNotes/Assets` for more details.
-
-
-.. _JOBTMPL/PublishReleaseNotes/Input/optional-artifacts:
-
-optional-artifacts
-==================
-
-:Type:            string
-:Required:        no
-:Default Value:   ``''``
-:Possible Values: A space separated list of artifact name patterns. ``*`` matches any characters.
-:Description:     Artifacts, which might not exist. |br|
-                  The assets of a matching artifact are published, if the artifact exists. Otherwise, the artifact is
-                  reported by a warning, and its assets are listed neither in the release notes (``%%ASSETS%%``) nor in
-                  the inventory. |br|
-                  A missing artifact, which matches no pattern, fails the job.
-:Example:
-                  Packages for macOS don't block a nightly release, if GitHub has no macOS runner available:
-
-                  .. code-block:: yaml
-
-                     Nightly:
-                       uses: pyTooling/Actions/.github/workflows/PublishReleaseNotes.yml@r9
-                       with:
-                         mode:               nightly
-                         tag:                nightly
-                         optional-artifacts: "myTool-macos-*"
-                         assets: |
-                           myTool-macos-26:     $myTool-macos26.tar.gz:     myTool for macOS 26
-                           myTool-ubuntu-26.04: $myTool-ubuntu26.04.tar.gz: myTool for Ubuntu 26.04
 
 
 .. _JOBTMPL/PublishReleaseNotes/Input/inventory-json:

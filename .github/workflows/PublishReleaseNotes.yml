@@ -93,11 +93,6 @@ on:
         required: false
         type: string
         default: ''
-      optional-artifacts:
-        description: 'Space separated list of artifact name patterns. Assets of a matching artifact are skipped, if the artifact does not exist.'
-        required: false
-        type: string
-        default: ''
       inventory-json:
         type: string
         required: false
@@ -185,20 +180,6 @@ jobs:
 
           export GH_TOKEN=${{ github.token }}
 
-          # Returns 0, if the artifact matches a pattern of 'optional-artifacts'.
-          IsOptional() {  # <artifact name>
-            local pattern
-            local -a patterns
-
-            read -ra patterns <<<'${{ inputs.optional-artifacts }}'
-            for pattern in "${patterns[@]}"; do
-              # The pattern isn't quoted, so '*' matches any characters.
-              [[ "$1" == ${pattern} ]] && return 0
-            done
-
-            return 1
-          }
-
           printf -- 'Query artifacts of this pipeline run ... '
           artifactNames="$(gh api --paginate "repos/${{ github.repository }}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '.artifacts[] | select(.expired | not) | .name' 2>&1)"
           if [[ $? -eq 0 ]]; then
@@ -216,7 +197,6 @@ jobs:
           done <<<"${artifactNames}"
 
           ERRORS=0
-          missingArtifacts=()
           # A dictionary of 0/1 to check an artifact of several assets once
           declare -A checkedArtifacts
           while IFS=$'\r\n' read -r assetLine; do
@@ -231,10 +211,6 @@ jobs:
             printf -- "${ANSI_LIGHT_BLUE}Check artifact '%s'${ANSI_NOCOLOR} ... " "${artifact}"
             if [[ -n "${existingArtifacts[${artifact}]}" ]]; then
               printf -- "${ANSI_LIGHT_GREEN}[FOUND]${ANSI_NOCOLOR}\n"
-            elif IsOptional "${artifact}"; then
-              printf -- "${ANSI_LIGHT_YELLOW}[MISSING]${ANSI_NOCOLOR}\n"
-              printf -- '::warning title=%s::%s\n' "ArtifactNotFound" "Optional artifact '${artifact}' doesn't exist. Its assets aren't published."
-              missingArtifacts+=("${artifact}")
             else
               printf -- "${ANSI_LIGHT_RED}[MISSING]${ANSI_NOCOLOR}\n"
               printf -- '::error title=%s::%s\n' "ArtifactNotFound" "Artifact '${artifact}' doesn't exist."
@@ -246,8 +222,6 @@ jobs:
             printf -- "${ANSI_LIGHT_RED}%s artifact(s) are missing. No release page was created, changed or deleted.${ANSI_NOCOLOR}\n" "${ERRORS}"
             exit 1
           fi
-
-          printf -- 'missing-artifacts=%s\n' "${missingArtifacts[*]}" >> "${GITHUB_OUTPUT}"
 
       - name: 📑 Delete (old) Release Page
         id: deleteReleasePage
@@ -464,11 +438,6 @@ jobs:
           printf -- '|------------|-----------|--------|\n' >> __ASSETS__.md
 
           ERRORS=0
-          # A dictionary of 0/1 of optional artifacts, which don't exist
-          declare -A missingArtifacts
-          for artifact in ${{ steps.checkArtifacts.outputs.missing-artifacts }}; do
-            missingArtifacts[${artifact}]=1
-          done
           # A dictionary of 0/1 to avoid duplicate downloads
           declare -A downloadedArtifacts
           # A dictionary to check for duplicate asset files in release
@@ -503,11 +472,6 @@ jobs:
             title="$(Replace "${title}")"
 
             printf -- "${ANSI_LIGHT_BLUE}Publish asset '%s' from artifact '%s' with title '%s'${ANSI_NOCOLOR}\n" "${asset}" "${artifact}" "${title}"
-            if [[ -n "${missingArtifacts[${artifact}]}" ]]; then
-              printf -- "  ${ANSI_LIGHT_YELLOW}[SKIPPED] Optional artifact '%s' doesn't exist.${ANSI_NOCOLOR}\n" "${artifact}"
-              continue
-            fi
-
             printf -- '  Checked asset for duplicates ... '
             if [[ -n "${assetFilenames[${asset}]}" ]]; then
               printf -- "${ANSI_LIGHT_RED}[ERROR]${ANSI_NOCOLOR}\n"
