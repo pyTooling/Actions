@@ -166,6 +166,63 @@ jobs:
               exit 1
           esac
 
+      - name: 🔍 Check artifacts
+        id: checkArtifacts
+        if: inputs.assets != ''
+        run: |
+          set +e
+
+          ANSI_LIGHT_RED=$'\x1b[91m'
+          ANSI_LIGHT_GREEN=$'\x1b[92m'
+          ANSI_LIGHT_YELLOW=$'\x1b[93m'
+          ANSI_LIGHT_BLUE=$'\x1b[94m'
+          ANSI_NOCOLOR=$'\x1b[0m'
+
+          export GH_TOKEN=${{ github.token }}
+
+          printf -- 'Query artifacts of this pipeline run ... '
+          artifactNames="$(gh api --paginate "repos/${{ github.repository }}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '.artifacts[] | select(.expired | not) | .name' 2>&1)"
+          if [[ $? -eq 0 ]]; then
+            printf -- "${ANSI_LIGHT_GREEN}[OK]${ANSI_NOCOLOR}\n"
+          else
+            printf -- "${ANSI_LIGHT_RED}[FAILED]${ANSI_NOCOLOR}\n"
+            printf -- "  ${ANSI_LIGHT_RED}Couldn't query artifacts -> Error: '%s'.${ANSI_NOCOLOR}\n" "${artifactNames}"
+            printf -- '::error title=%s::%s\n' "GitHub Artifact API" "Couldn't query artifacts -> Error: '${artifactNames}'."
+            exit 1
+          fi
+
+          declare -A existingArtifacts
+          while IFS=$'\r\n' read -r artifact; do
+            [[ "${artifact}" != "" ]] && existingArtifacts[${artifact}]=1
+          done <<<"${artifactNames}"
+
+          ERRORS=0
+          # A dictionary of 0/1 to check an artifact of several assets once
+          declare -A checkedArtifacts
+          while IFS=$'\r\n' read -r assetLine; do
+            if [[ "${assetLine}" == "" || "${assetLine:0:1}" == "#" ]]; then
+              continue
+            fi
+
+            artifact="${assetLine%%:*}"
+            [[ -n "${checkedArtifacts[${artifact}]}" ]] && continue
+            checkedArtifacts[${artifact}]=1
+
+            printf -- "${ANSI_LIGHT_BLUE}Check artifact '%s'${ANSI_NOCOLOR} ... " "${artifact}"
+            if [[ -n "${existingArtifacts[${artifact}]}" ]]; then
+              printf -- "${ANSI_LIGHT_GREEN}[FOUND]${ANSI_NOCOLOR}\n"
+            else
+              printf -- "${ANSI_LIGHT_RED}[MISSING]${ANSI_NOCOLOR}\n"
+              printf -- '::error title=%s::%s\n' "ArtifactNotFound" "Artifact '${artifact}' doesn't exist."
+              ERRORS=$((ERRORS + 1))
+            fi
+          done <<<'${{ inputs.assets }}'
+
+          if [[ ${ERRORS} -ne 0 ]]; then
+            printf -- "${ANSI_LIGHT_RED}%s artifact(s) are missing. No release page was created, changed or deleted.${ANSI_NOCOLOR}\n" "${ERRORS}"
+            exit 1
+          fi
+
       - name: 📑 Delete (old) Release Page
         id: deleteReleasePage
         if: inputs.mode == 'nightly'
