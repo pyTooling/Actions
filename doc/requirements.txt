@@ -2,7 +2,7 @@
 
 # The documentation's Sphinx extension - roles, 'tree', 'shields', ... Its extra 'reports' adds the domain 'report'
 # (unit tests, code and documentation coverage).
-pyTooling.Sphinx[reports] ~= 1.2
+pyTooling.Sphinx[reports] ~= 1.6
 
 # Enforce latest version on ReadTheDocs
 sphinx ~= 9.1
@@ -16,5 +16,4 @@ sphinx_rtd_theme ~= 3.1
 sphinxcontrib-mermaid ~= 2.1
 autoapi >= 2.0.1
 sphinx_design ~= 0.7.0
-sphinx-copybutton >= 0.5.2
 sphinx_autodoc_typehints ~= 3.13
